@@ -57,7 +57,8 @@ class AebNode(Node):
         scan_topic = p('scan_topic', '/scan').value
         cmd_topic = p('cmd_topic', '/cmd_vel').value
 
-        self.ctrl = AebController(self.v_set, self.ttc_th, self.a_brake, self.brake_delay, self.d_min)
+        self.ctrl = AebController(self.v_set, self.ttc_th, self.a_brake, self.brake_delay, self.d_min,
+                                  a_accel=p('a_accel', 0.5).value)   # cruise ramp-up [m/s^2]
         self.gap = None            # true bumper-to-obstacle gap in the driving corridor
         self.beam = None           # nearest range inside the radar beam
         self.speed = None

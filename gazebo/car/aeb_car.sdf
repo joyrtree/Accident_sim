@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<!-- A passenger-car-sized test vehicle for the senior's paldal_parking_night world (Gazebo Harmonic).
+     4.4 x 1.8 m body on four driven wheels (skid-steer via DiffDrive: straight-line braking tests only),
+     a forward 180-degree gpu_lidar at the front bumper, and ground-truth odometry.
+     Topics (gz): /model/aeb_car/cmd_vel, /model/aeb_car/odometry, /aeb_car/scan
+     NOT YET RUN ON A REAL GAZEBO SETUP. -->
+<sdf version="1.9">
+  <model name="aeb_car">
+    <link name="base_link">
+      <pose>0 0 0.62 0 0 0</pose>
+      <inertial>
+        <mass>900</mass>
+        <inertia><ixx>300</ixx><iyy>1500</iyy><izz>1700</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="body_c">
+        <pose>0 0 0.1 0 0 0</pose>
+        <geometry><box><size>4.4 1.8 0.9</size></box></geometry>
+      </collision>
+      <visual name="body_v">
+        <geometry><box><size>4.4 1.8 0.6</size></box></geometry>
+        <material><ambient>0.1 0.25 0.6 1</ambient><diffuse>0.1 0.25 0.6 1</diffuse><specular>0.4 0.4 0.4 1</specular></material>
+      </visual>
+      <visual name="cabin_v">
+        <pose>-0.25 0 0.55 0 0 0</pose>
+        <geometry><box><size>2.3 1.6 0.55</size></box></geometry>
+        <material><ambient>0.08 0.1 0.15 1</ambient><diffuse>0.08 0.1 0.15 1</diffuse><specular>0.6 0.6 0.6 1</specular></material>
+      </visual>
+      <visual name="headlight_l_v">
+        <pose>2.2 0.6 0.05 0 0 0</pose>
+        <geometry><box><size>0.04 0.35 0.15</size></box></geometry>
+        <material><ambient>1 1 0.8 1</ambient><diffuse>1 1 0.8 1</diffuse><emissive>1 1 0.7 1</emissive></material>
+      </visual>
+      <visual name="headlight_r_v">
+        <pose>2.2 -0.6 0.05 0 0 0</pose>
+        <geometry><box><size>0.04 0.35 0.15</size></box></geometry>
+        <material><ambient>1 1 0.8 1</ambient><diffuse>1 1 0.8 1</diffuse><emissive>1 1 0.7 1</emissive></material>
+      </visual>
+      <sensor name="front_scan" type="gpu_lidar">
+        <pose>2.22 0 0 0 0 0</pose>
+        <topic>/aeb_car/scan</topic>
+        <gz_frame_id>aeb_car/base_link</gz_frame_id>
+        <update_rate>20</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <lidar>
+          <scan>
+            <horizontal><samples>361</samples><resolution>1</resolution><min_angle>-1.5708</min_angle><max_angle>1.5708</max_angle></horizontal>
+            <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical>
+          </scan>
+          <range><min>0.15</min><max>60</max><resolution>0.01</resolution></range>
+        </lidar>
+      </sensor>
+    </link>
+
+    <link name="fl_wheel">
+      <pose>1.3 0.78 0.32 -1.5708 0 0</pose>
+      <inertial><mass>18</mass><inertia><ixx>0.53</ixx><iyy>0.53</iyy><izz>0.92</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.32</radius><length>0.22</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.32</radius><length>0.22</length></cylinder></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+    </link>
+    <link name="fr_wheel">
+      <pose>1.3 -0.78 0.32 -1.5708 0 0</pose>
+      <inertial><mass>18</mass><inertia><ixx>0.53</ixx><iyy>0.53</iyy><izz>0.92</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.32</radius><length>0.22</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.32</radius><length>0.22</length></cylinder></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+    </link>
+    <link name="rl_wheel">
+      <pose>-1.3 0.78 0.32 -1.5708 0 0</pose>
+      <inertial><mass>18</mass><inertia><ixx>0.53</ixx><iyy>0.53</iyy><izz>0.92</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.32</radius><length>0.22</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.32</radius><length>0.22</length></cylinder></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+    </link>
+    <link name="rr_wheel">
+      <pose>-1.3 -0.78 0.32 -1.5708 0 0</pose>
+      <inertial><mass>18</mass><inertia><ixx>0.53</ixx><iyy>0.53</iyy><izz>0.92</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.32</radius><length>0.22</length></cylinder></geometry></collision>
+      <visual name="v"><geometry><cylinder><radius>0.32</radius><length>0.22</length></cylinder></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+    </link>
+
+    <joint name="fl_joint" type="revolute"><parent>base_link</parent><child>fl_wheel</child><axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+    <joint name="fr_joint" type="revolute"><parent>base_link</parent><child>fr_wheel</child><axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+    <joint name="rl_joint" type="revolute"><parent>base_link</parent><child>rl_wheel</child><axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+    <joint name="rr_joint" type="revolute"><parent>base_link</parent><child>rr_wheel</child><axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>fl_joint</left_joint>
+      <left_joint>rl_joint</left_joint>
+      <right_joint>fr_joint</right_joint>
+      <right_joint>rr_joint</right_joint>
+      <wheel_separation>1.56</wheel_separation>
+      <wheel_radius>0.32</wheel_radius>
+      <max_linear_acceleration>7.0</max_linear_acceleration>
+      <min_linear_acceleration>-7.0</min_linear_acceleration>
+      <max_linear_velocity>8.4</max_linear_velocity>
+      <topic>/model/aeb_car/cmd_vel</topic>
+      <odom_topic>/model/aeb_car/wheel_odom</odom_topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>/model/aeb_car/odometry</odom_topic>
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>aeb_car/base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <dimensions>2</dimensions>
+    </plugin>
+  </model>
+</sdf>
