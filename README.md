@@ -5,61 +5,60 @@ Automotive Design & Development Digital Innovation Expo 2팀.
 
 ## 주제
 
-**실측 → 보정 → 가상 설계 → 환산**: 소형 로봇의 실제 제동 응답을 재서 시뮬레이터에 넣고,
-가상 환경에서 자동 긴급제동(AEB)의 TTC 임계값을 설계한다. 박람회의 MBD·가상 검증 흐름을 축소해서 직접 해 본 것.
+**실물 센서 → 센서 모델 → 가상 설계**: 우리 스터디의 순찰 로봇([s1_patrol_robot](https://github.com/ornithopter-hb/s1_patrol_robot))에 달린
+24GHz 레이더(HLK-LD2410)의 실제 특성을 재서 시뮬레이터에 넣고, 실차가 완성되기 전에 아주대 팔달관 주차장 디지털 트윈에서
+자동 긴급제동(AEB)의 TTC 임계값을 먼저 설계한다. 박람회의 MBD·가상 검증 흐름을 축소해서 직접 해 본 것.
 
-| 단계 | 하는 일 | 코드 | 결과물 |
-|---|---|---|---|
-| 1. 실측 | 터틀봇 주행 bag(`/cmd_vel`, `/odom`)에서 제동 지연·감속도 측정 | `analysis/bag_brake.py` | `results/brake_response.png`, `brake_summary.json` |
-| 2. 설계 | 정지거리 모델로 (속도 × TTC 임계값) 설계 차트 작성 | `analysis/sweep_plot.py`, `analysis/model.py` | `results/aeb_design_chart.png` |
-| 3. 가상 검증 | Gazebo에서 AEB 노드를 돌려 설계 차트 위에 검증점 찍기 | `aeb/aeb_node.py` | `results/aeb_runs.csv`, 캡처 |
-| 4. 환산 | 로봇 ↔ 실차 축척 환산 | `analysis/model.py` | 발표용 숫자 |
+| 단계 | 하는 일 | 실물/가상 | 코드 | 결과물 |
+|---|---|---|---|---|
+| 1. 센서 실측 | 실제 레이더의 갱신 주기·거리 단위 측정 | **실물** | `radar/log_radar.py` | `radar_walk.csv`, 측정값 |
+| 2. 설계 | 정지거리 모델로 (속도 × TTC 임계값) 설계 차트 | 계산 | `analysis/sweep_plot.py` | `results/aeb_design_chart.png` |
+| 3. 가상 검증 | 주차장 디지털 트윈에서 AEB 노드 실행 | **Gazebo** | `aeb/aeb_node.py` | `results/aeb_runs.csv`, 캡처 |
+| 4. 제동 실측 (선택) | 터틀봇 bag에서 소형 로봇 제동 지연·감속도 참고값 | 실물(다른 로봇) | `analysis/bag_brake.py` | `results/brake_response.png` |
+
+실차 상태(2026-11-16): 레이더·IMU 배선과 데이터 수신(`read_sensors.py`)까지 확인. 구동·제동은 아직 실차에서 하지 않았다.
 
 ## 실행
 
-### 1. bag 분석 (ROS 설치 불필요)
+### 1. 레이더 실측 (로봇의 라즈베리파이에서)
 ```bash
-python3 analysis/bag_brake.py /path/to/normal_0.db3 /path/to/reverse_0.db3
+python3 radar/log_radar.py --seconds 30 --out radar_walk.csv   # 5 m 앞에서 센서 쪽으로 천천히 걸어오기
 ```
-정지 명령(`/cmd_vel` → 0) 구간을 찾아 지연·감속도를 계산한다. 마지막 줄에 시뮬레이션에 넣을 값이 나온다.
+출력의 `rate_hz`(갱신 주기)와 `smallest_step_cm`(거리 단위)가 아래 단계에 넣을 값이다.
+지금 코드의 기본값(10 Hz, 0.75 m, ±60°, 6 m)은 **측정 전 임시값**이다.
 
 ### 2. 설계 차트
 ```bash
-python3 analysis/sweep_plot.py --margin 0.05          # 1번 결과를 자동으로 읽음
-python3 analysis/sweep_plot.py --delay 0.25 --decel 0.4   # bag 없이 값 직접 지정
+python3 analysis/sweep_plot.py --delay 0.2 --decel 1.0 --margin 0.3 --sensor-hz <측정> --range-res <측정 m>
+python3 analysis/sweep_plot.py ... --range-res 0        # 이상적인 센서와 비교
 ```
+레이더는 거리를 굵은 단위로 늦게 알려주므로, 같은 여유거리를 남기려면 TTC 임계값을 더 크게 잡아야 한다. 이 차이가 설계 포인트다.
 
-### 3. Gazebo 검증
-AEB 노드는 빌드 없이 스크립트로 실행한다. 직진하다가 전방 통로 안 장애물에 대해 TTC < `ttc_th` 이면 제동하고,
-한 번 돌 때마다 `results/aeb_runs.csv` 에 한 줄을 남긴다.
-
-**A. 아주대 팔달관 주차장 맵** (선배 제작, Gazebo Harmonic + Humble, 실제 크기)
+### 3. Gazebo 검증 (아주대 팔달관 주차장, Gazebo Harmonic + Humble)
+실차에는 LiDAR가 없다. 시뮬레이션의 가상 LiDAR는 **주변 형상의 정답값**으로만 쓰고, AEB에는 그것을 레이더 모델
+(넓은 빔, 굵은 거리 단위, 느린 갱신)에 통과시킨 값만 들어간다.
 ```bash
 # 터미널 1
 source ~/projects/s1_patrol_robot/autonomous_driving_simulation/patrol_ws/env.sh
 ros2 launch patrol_gazebo sim.launch.py use_lidar:=true world:=paldal_parking_night_dusk.sdf
-# Gazebo 창에서 통로 앞쪽 5~8 m 지점에 상자(박스) 하나 놓기
+# Gazebo 창에서 통로 앞쪽 5~8 m 지점에 상자 하나 놓기
 
 # 터미널 2 (같은 env.sh 를 source)
-python3 aeb/aeb_node.py --ros-args -p sim:=paldal -p odom_topic:=/ground_truth/odom \
-  -p v_set:=0.5 -p ttc_th:=2.0 -p half_width:=0.15 -p front_offset:=0.10 \
-  -p brake_delay:=<1번 결과> -p a_brake:=<1번 결과>
+python3 aeb/aeb_node.py --ros-args -p odom_topic:=/ground_truth/odom -p sensor:=radar \
+  -p v_set:=0.5 -p ttc_th:=3.0 -p radar_hz:=<측정> -p radar_res:=<측정 m> \
+  -p radar_half_fov_deg:=60.0 -p half_width:=0.15 -p front_offset:=0.10
 ```
+`ttc_th` 를 3~4개 값으로 바꿔 가며 돌리고 2번을 다시 실행하면 차트에 검증점이 찍힌다. `sensor:=lidar` 로 돌리면 이상적인 센서 기준선이 된다.
+레이더 빔이 넓어서 통로 옆 주차 차량에 먼저 반응해 멀리서 서 버리는 경우(오제동)도 그대로 기록된다. 이것도 결과로 쓴다.
 
-**B. 오토레이스 맵** (Gazebo Classic, 터틀봇3 버거)
-```bash
-ros2 launch autorace_gazebo autorace.launch.py
-python3 aeb/aeb_node.py --ros-args -p sim:=autorace -p odom_topic:=/odom \
-  -p v_set:=0.10 -p ttc_th:=2.0 -p half_width:=0.10 -p front_offset:=0.07
-```
-
-`ttc_th` 를 3~4개 값으로 바꿔 가며 돌린 뒤 2번을 다시 실행하면 차트에 검증점이 찍힌다.
 주요 파라미터: `v_set` 속도, `ttc_th` 임계값, `a_brake` 감속도(0이면 즉시 0 명령), `brake_delay` 추가 지연,
-`half_width` 통로 반폭, `front_offset` LiDAR~앞범퍼 거리, `d_min` 최소 거리 제동.
+`half_width` 충돌 판정용 통로 반폭, `front_offset` 센서~앞범퍼 거리, `radar_max` 레이더 최대 거리.
 
-### 4. 환산
+오토레이스 맵(Gazebo Classic, 터틀봇3)에서도 `-p odom_topic:=/odom -p sim:=autorace` 로 같은 노드가 돈다.
+
+### 4. 터틀봇 bag 제동 분석 (선택, ROS 설치 불필요)
 ```bash
-python3 analysis/model.py
+python3 analysis/bag_brake.py /path/to/normal_0.db3 /path/to/reverse_0.db3
 ```
 
 ### 테스트
@@ -69,18 +68,19 @@ python3 -m pytest -q tests
 
 ## 표기 원칙
 
-- Gazebo 결과는 캡처와 그래프에 **"Gazebo 시뮬레이션"** 이라고 적는다. 실차 AEB 실험은 하지 않았다.
-- 실제 로봇 데이터는 bag의 `/cmd_vel`, `/odom` 뿐이다 (수동 주행, LiDAR 없음).
-- 실차 숫자는 "실차 환산 시"라고 밝힌다.
-- 팔달관 주차장 맵은 [ornithopter-hb/s1_patrol_robot](https://github.com/ornithopter-hb/s1_patrol_robot) (`Jaeung` 브랜치)의
-  작업물이다. 발표 자료에 출처를 적고, 쓰기 전에 제작자에게 허락을 받는다.
+- 실물로 한 것: 레이더·IMU 배선, 레이더 데이터 수신과 특성 측정. 여기까지만 "실물"이라고 쓴다.
+- Gazebo 결과는 캡처와 그래프에 **"Gazebo 시뮬레이션"** 이라고 적는다. 실차 주행·제동 실험은 하지 않았다.
+- 실차 센서는 레이더다. LiDAR라고 쓰지 않는다 (가상 LiDAR는 시뮬레이션의 정답값 용도).
+- 주차장 디지털 트윈과 로봇 시뮬레이션은 스터디 선배의 작업물이다. 발표 자료에 제작자를 적는다.
+- 터틀봇 bag은 다른 로봇의 데이터다. 쓰면 "비슷한 크기 로봇의 참고값"이라고 밝힌다.
 - 부스 답변은 현장에서 실제로 들은 내용만 싣는다.
 
 ## 폴더
 
 ```
-aeb/            AEB 로직(aeb_core.py, ROS 무관)과 ROS 2 노드(aeb_node.py)
-analysis/       bag 제동 분석, 정지거리 모델·축척 환산, 설계 차트
+aeb/            AEB 로직·레이더 모델(aeb_core.py, ROS 무관)과 ROS 2 노드(aeb_node.py)
+radar/          실제 LD2410 프레임 파서와 로거
+analysis/       정지거리 모델, 설계 차트, bag 제동 분석
 tests/          오프라인 테스트
 results/        실행 결과 (CSV, PNG)
 presentation/   목차, 가설, 부스 질문

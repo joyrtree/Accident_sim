@@ -12,14 +12,15 @@ def stop_distance(v, delay, decel):
     return v * delay + v * v / (2.0 * decel)
 
 
-def stop_gap(v, ttc_th, delay, decel, sensor_period=0.0):
-    """Worst-case remaining gap [m] after the stop (trigger seen one sensor period late)."""
-    return v * ttc_th - v * sensor_period - stop_distance(v, delay, decel)
+def stop_gap(v, ttc_th, delay, decel, sensor_period=0.0, range_err=0.0):
+    """Worst-case remaining gap [m] after the stop: the trigger is seen one sensor period late
+    and the sensor reads `range_err` metres too far (half the range resolution for a radar)."""
+    return v * ttc_th - v * sensor_period - range_err - stop_distance(v, delay, decel)
 
 
-def min_ttc_th(v, delay, decel, margin, sensor_period=0.0):
+def min_ttc_th(v, delay, decel, margin, sensor_period=0.0, range_err=0.0):
     """Smallest TTC threshold [s] that still leaves `margin` metres at speed v."""
-    return (margin + stop_distance(v, delay, decel)) / v + sensor_period
+    return (margin + range_err + stop_distance(v, delay, decel)) / v + sensor_period
 
 
 def scale_factors(car_length, car_speed, robot_length, robot_speed):

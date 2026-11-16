@@ -28,6 +28,50 @@ def front_distance(ranges, angle_min, angle_increment, half_width, front_offset=
     return best - front_offset
 
 
+def cone_distance(ranges, angle_min, angle_increment, half_fov, range_min=0.0,
+                  range_max=float('inf')):
+    """Nearest range [m] inside a cone of +-half_fov [rad] around straight ahead.
+
+    This is what a wide-beam radar sees: unlike the corridor in front_distance(), objects
+    beside the lane (parked cars) are inside the beam too. Returns inf when nothing is seen.
+    """
+    best = float('inf')
+    for i, r in enumerate(ranges):
+        if r is None or math.isnan(r) or math.isinf(r) or r < range_min or r > range_max:
+            continue
+        a = math.atan2(math.sin(angle_min + i * angle_increment), math.cos(angle_min + i * angle_increment))
+        if abs(a) <= half_fov and r < best:
+            best = r
+    return best
+
+
+class RadarModel(object):
+    """Turns a true distance into what a low-cost presence radar (HLK-LD2410 class) reports:
+    a new value only every 1/rate_hz seconds, rounded to `resolution`, nothing beyond max_range.
+
+    resolution / rate_hz / max_range are placeholders until measured on the real sensor
+    with radar/log_radar.py.
+    """
+
+    def __init__(self, resolution=0.75, rate_hz=10.0, max_range=6.0):
+        self.resolution = resolution
+        self.period = 1.0 / rate_hz
+        self.max_range = max_range
+        self.t_last = None
+        self.value = float('inf')
+
+    def update(self, t, true_distance):
+        if self.t_last is None or t - self.t_last >= self.period - 1e-9:
+            self.t_last = t
+            if math.isinf(true_distance) or true_distance > self.max_range:
+                self.value = float('inf')
+            elif self.resolution > 0.0:
+                self.value = round(true_distance / self.resolution) * self.resolution
+            else:
+                self.value = true_distance
+        return self.value
+
+
 def ttc(distance, closing_speed, eps=1e-3):
     """Time to collision [s]; inf when not closing."""
     if closing_speed <= eps or math.isinf(distance):

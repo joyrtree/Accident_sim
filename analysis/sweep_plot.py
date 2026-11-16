@@ -33,9 +33,11 @@ def main():
     ap.add_argument('--delay', type=float)
     ap.add_argument('--decel', type=float)
     ap.add_argument('--margin', type=float, default=0.05, help='required stop gap [m]')
-    ap.add_argument('--sensor-hz', type=float, default=5.0)
-    ap.add_argument('--v-max', type=float, default=0.22)
-    ap.add_argument('--ttc-max', type=float, default=4.0)
+    ap.add_argument('--sensor-hz', type=float, default=10.0)
+    ap.add_argument('--range-res', type=float, default=0.75,
+                    help='sensor range resolution [m]; worst-case error is half of it (0 = ideal sensor)')
+    ap.add_argument('--v-max', type=float, default=0.8)
+    ap.add_argument('--ttc-max', type=float, default=6.0)
     ap.add_argument('--sim', default=None, help='only overlay runs with this sim label')
     ap.add_argument('--runs', default=os.path.join(RESULTS, 'aeb_runs.csv'))
     ap.add_argument('--out', default=os.path.join(RESULTS, 'aeb_design_chart.png'))
@@ -59,17 +61,18 @@ def main():
     from matplotlib.colors import TwoSlopeNorm
 
     T = 1.0 / a.sensor_hz
-    v = np.linspace(0.02, a.v_max, 200)
+    err = a.range_res / 2.0
+    v = np.linspace(0.05, a.v_max, 200)
     th = np.linspace(0.1, a.ttc_max, 200)
     V, TH = np.meshgrid(v, th)
-    gap = stop_gap(V, TH, a.delay, a.decel, T)
+    gap = stop_gap(V, TH, a.delay, a.decel, T, err)
 
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
     lim = float(np.max(np.abs(gap)))
     im = ax.pcolormesh(V, TH, gap, cmap='RdBu', norm=TwoSlopeNorm(0.0, -lim, lim), shading='auto')
     fig.colorbar(im, ax=ax, label='stop gap [m]  (negative = collision)')
     ax.contour(V, TH, gap, levels=[0.0], colors='k', linewidths=1.5)
-    ax.plot(v, min_ttc_th(v, a.delay, a.decel, a.margin, T), 'k--', lw=1.2,
+    ax.plot(v, min_ttc_th(v, a.delay, a.decel, a.margin, T, err), 'k--', lw=1.2,
             label='design line: gap = %.2f m' % a.margin)
     runs = load_runs(a.runs, a.sim)
     for r in runs:
@@ -81,15 +84,16 @@ def main():
         ax.scatter([], [], marker='X', c='red', edgecolors='k', label='Gazebo run: collision')
     ax.set_xlabel('approach speed [m/s]')
     ax.set_ylabel('TTC threshold [s]')
-    ax.set_title('AEB design chart  (delay %.2f s, decel %.2f m/s$^2$, %s)' % (a.delay, a.decel, source),
+    ax.set_title('AEB design chart  (delay %.2f s, decel %.2f m/s$^2$ %s; sensor %.0f Hz, res %.2f m)'
+                 % (a.delay, a.decel, source, a.sensor_hz, a.range_res),
                  fontsize=10)
     ax.legend(loc='upper right', fontsize=8)
     fig.tight_layout()
     fig.savefig(a.out, dpi=160)
     print('saved', a.out, '| %d Gazebo runs overlaid' % len(runs))
-    for speed in (0.05, 0.10, 0.15, 0.20):
+    for speed in (0.1, 0.2, 0.3, 0.5, 0.8):
         if speed <= a.v_max:
-            print('  v=%.2f m/s -> min ttc_th %.2f s' % (speed, min_ttc_th(speed, a.delay, a.decel, a.margin, T)))
+            print('  v=%.2f m/s -> min ttc_th %.2f s' % (speed, min_ttc_th(speed, a.delay, a.decel, a.margin, T, err)))
 
 
 if __name__ == '__main__':

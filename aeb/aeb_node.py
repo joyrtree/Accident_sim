@@ -23,9 +23,10 @@ from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from aeb_core import STOPPED, AebController, front_distance  # noqa: E402
+from aeb_core import (STOPPED, AebController, RadarModel, cone_distance,  # noqa: E402
+                      front_distance)
 
-SUMMARY_FIELDS = ['run_id', 'sim', 'v_set', 'ttc_th', 'a_brake', 'brake_delay', 'v_trigger',
+SUMMARY_FIELDS = ['run_id', 'sim', 'sensor', 'v_set', 'ttc_th', 'a_brake', 'brake_delay', 'v_trigger',
                   'd_trigger', 'stop_gap', 'min_gap', 'min_ttc', 'collided', 'result']
 
 
@@ -43,7 +44,13 @@ class AebNode(Node):
         self.collision_gap = p('collision_gap', 0.01).value    # gap below this counts as a hit [m]
         self.max_run_s = p('max_run_s', 120.0).value
         self.rate_hz = p('rate_hz', 20.0).value
-        self.sim_name = p('sim', 'autorace').value
+        self.sim_name = p('sim', 'paldal').value
+        # sensor:=radar  -> AEB sees the virtual LiDAR through a radar model (wide beam, coarse, slow)
+        # sensor:=lidar  -> AEB sees the corridor distance directly (ideal-sensor baseline)
+        self.sensor = p('sensor', 'radar').value
+        self.radar_half_fov = math.radians(p('radar_half_fov_deg', 60.0).value)
+        self.radar = RadarModel(p('radar_res', 0.75).value, p('radar_hz', 10.0).value,
+                                p('radar_max', 6.0).value)
         self.out_dir = p('out_dir', os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                  '..', 'results')).value
         odom_topic = p('odom_topic', '/odom').value
@@ -51,7 +58,8 @@ class AebNode(Node):
         cmd_topic = p('cmd_topic', '/cmd_vel').value
 
         self.ctrl = AebController(self.v_set, self.ttc_th, self.a_brake, self.brake_delay, self.d_min)
-        self.gap = None
+        self.gap = None            # true bumper-to-obstacle gap in the driving corridor
+        self.beam = None           # nearest range inside the radar beam
         self.speed = None
         self.t0 = None
         self.done = False
@@ -65,7 +73,7 @@ class AebNode(Node):
         self.log_path = os.path.join(self.out_dir, 'aeb_log_%s.csv' % self.run_id)
         self.log_file = open(self.log_path, 'w', newline='')
         self.log = csv.writer(self.log_file)
-        self.log.writerow(['t', 'gap', 'speed', 'ttc', 'v_cmd', 'state'])
+        self.log.writerow(['t', 'true_gap', 'sensed', 'speed', 'ttc', 'v_cmd', 'state'])
         self.dt = 1.0 / self.rate_hz
         self.create_timer(self.dt, self.on_tick)
         self.get_logger().info('AEB v_set=%.3f ttc_th=%.2f, waiting for %s and %s'
@@ -74,6 +82,8 @@ class AebNode(Node):
     def on_scan(self, msg):
         self.gap = front_distance(msg.ranges, msg.angle_min, msg.angle_increment, self.half_width,
                                   self.front_offset, msg.range_min, msg.range_max)
+        self.beam = cone_distance(msg.ranges, msg.angle_min, msg.angle_increment, self.radar_half_fov,
+                                  msg.range_min, msg.range_max)
 
     def on_odom(self, msg):
         self.speed = msg.twist.twist.linear.x
@@ -82,18 +92,20 @@ class AebNode(Node):
         return self.get_clock().now().nanoseconds * 1e-9
 
     def on_tick(self):
-        if self.done or self.gap is None or self.speed is None:
+        if self.done or self.gap is None or self.beam is None or self.speed is None:
             return
         t = self.now()
         if self.t0 is None:
             self.t0 = t
         t -= self.t0
-        v_cmd = self.ctrl.step(t, self.dt, self.gap, self.speed)
+        sensed = self.radar.update(t, self.beam) if self.sensor == 'radar' else self.gap
+        v_cmd = self.ctrl.step(t, self.dt, sensed, self.speed)
+        self.min_true_gap = min(getattr(self, 'min_true_gap', float('inf')), self.gap)
         msg = Twist()
         msg.linear.x = float(v_cmd)
         self.pub.publish(msg)
-        cur_ttc = self.gap / self.speed if self.speed > 1e-3 and math.isfinite(self.gap) else float('inf')
-        self.log.writerow(['%.3f' % t, '%.4f' % self.gap, '%.4f' % self.speed, '%.3f' % cur_ttc,
+        cur_ttc = sensed / self.speed if self.speed > 1e-3 and math.isfinite(sensed) else float('inf')
+        self.log.writerow(['%.3f' % t, '%.4f' % self.gap, '%.4f' % sensed, '%.4f' % self.speed, '%.3f' % cur_ttc,
                            '%.4f' % v_cmd, self.ctrl.state])
         if self.ctrl.state == STOPPED:
             self.result = 'stopped'
@@ -107,10 +119,11 @@ class AebNode(Node):
         self.done = True
         self.pub.publish(Twist())
         c = self.ctrl
-        collided = c.min_gap <= self.collision_gap
-        row = {'run_id': self.run_id, 'sim': self.sim_name, 'v_set': self.v_set, 'ttc_th': self.ttc_th,
+        min_true = getattr(self, 'min_true_gap', float('inf'))
+        collided = min_true <= self.collision_gap
+        row = {'run_id': self.run_id, 'sim': self.sim_name, 'sensor': self.sensor, 'v_set': self.v_set, 'ttc_th': self.ttc_th,
                'a_brake': self.a_brake, 'brake_delay': self.brake_delay, 'v_trigger': c.v_trigger,
-               'd_trigger': c.d_trigger, 'stop_gap': self.gap, 'min_gap': c.min_gap,
+               'd_trigger': c.d_trigger, 'stop_gap': self.gap, 'min_gap': min_true,
                'min_ttc': c.min_ttc, 'collided': int(collided), 'result': self.result}
         path = os.path.join(self.out_dir, 'aeb_runs.csv')
         new = not os.path.exists(path)

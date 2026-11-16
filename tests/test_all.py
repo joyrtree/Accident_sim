@@ -146,3 +146,47 @@ def test_bag_reader_and_stop_event(tmp_path):
     assert abs(e['delay'] - (delay + 0.1 * v0 / decel)) < 0.03
     assert abs(e['decel'] - decel) < 0.08
     assert abs(e['dist'] - stop_distance(v0, delay, decel)) < 0.005
+
+
+def test_cone_sees_side_object_that_corridor_ignores():
+    from aeb_core import cone_distance
+    n, inc = 360, 2 * math.pi / 360
+    for amin in (0.0, -math.pi):
+        ranges = [float('inf')] * n
+        idx = int(round((math.radians(40) - amin) / inc)) % n      # object 40 deg to the left at 1.5 m
+        ranges[idx] = 1.5
+        assert math.isinf(front_distance(ranges, amin, inc, 0.15))
+        assert abs(cone_distance(ranges, amin, inc, math.radians(60)) - 1.5) < 1e-9
+        assert math.isinf(cone_distance(ranges, amin, inc, math.radians(20)))
+
+
+def test_radar_model_quantizes_and_holds():
+    from aeb_core import RadarModel
+    r = RadarModel(resolution=0.75, rate_hz=10.0, max_range=6.0)
+    assert r.update(0.00, 2.0) == 2.25
+    assert r.update(0.05, 1.0) == 2.25            # held until the next radar frame
+    assert r.update(0.10, 1.0) == 0.75
+    assert math.isinf(r.update(0.20, 7.0))
+
+
+def test_model_range_error_shifts_design_line():
+    base = min_ttc_th(0.5, 0.2, 1.0, 0.1, 0.1)
+    assert abs(min_ttc_th(0.5, 0.2, 1.0, 0.1, 0.1, 0.375) - base - 0.375 / 0.5) < 1e-12
+    assert abs(stop_gap(0.5, base, 0.2, 1.0, 0.1) - 0.1) < 1e-12
+
+
+def test_ld2410_parser_handles_split_and_garbage():
+    sys.path.insert(0, os.path.join(ROOT, 'radar'))
+    from ld2410 import FrameParser, summarize
+
+    def frame(state, mv, st, det):
+        d = bytes([0x02, 0xAA]) + struct.pack('<BHBHBH', state, mv, 50, st, 60, det) + b'\x55\x00'
+        return b'\xF4\xF3\xF2\xF1' + struct.pack('<H', len(d)) + d + b'\xF8\xF7\xF6\xF5'
+
+    p = FrameParser()
+    raw = b'\x00\x11' + frame(1, 300, 0, 300) + frame(2, 0, 225, 225)
+    got = p.feed(raw[:9]) + p.feed(raw[9:20]) + p.feed(raw[20:])
+    assert [g['state'] for g in got] == [1, 2]
+    assert got[0]['moving_cm'] == 300 and got[1]['static_cm'] == 225 and got[1]['detect_cm'] == 225
+    s = summarize([(0.0, got[0]), (0.1, got[1]), (0.2, dict(got[1], detect_cm=150))])
+    assert abs(s['rate_hz'] - 10.0) < 1e-6 and s['detect_cm']['smallest_step_cm'] == 75
