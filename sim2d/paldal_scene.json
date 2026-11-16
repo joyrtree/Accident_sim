@@ -1,0 +1,105 @@
+{
+ "source": "s1_patrol_robot/autonomous_driving_simulation (drone survey 2026-10-25, OSM)",
+ "resolution": 0.05,
+ "x0": -62.0,
+ "y0": 40.0,
+ "x1": -6.0,
+ "y1": 60.0,
+ "static_png": "paldal_static.png",
+ "occupied_value": 0,
+ "spawn": {
+  "x": -34.3,
+  "y": 50.2,
+  "yaw": 0.0
+ },
+ "cars": [
+  {
+   "name": "pcar_012",
+   "x": -48.273,
+   "y": 54.76,
+   "yaw": 1.5692,
+   "length": 4.1,
+   "width": 1.78
+  },
+  {
+   "name": "pcar_013",
+   "x": -38.308,
+   "y": 54.52,
+   "yaw": 4.6988,
+   "length": 4.7,
+   "width": 1.85
+  },
+  {
+   "name": "pcar_014",
+   "x": -28.255,
+   "y": 54.521,
+   "yaw": 1.5299,
+   "length": 4.6,
+   "width": 1.9
+  },
+  {
+   "name": "pcar_015",
+   "x": -25.683,
+   "y": 54.78,
+   "yaw": 4.7234,
+   "length": 4.1,
+   "width": 1.78
+  },
+  {
+   "name": "pcar_016",
+   "x": -23.33,
+   "y": 55.04,
+   "yaw": 4.7472,
+   "length": 3.6,
+   "width": 1.65
+  },
+  {
+   "name": "pcar_017",
+   "x": -15.756,
+   "y": 55.03,
+   "yaw": 1.5278,
+   "length": 3.6,
+   "width": 1.65
+  },
+  {
+   "name": "pcar_018",
+   "x": -10.742,
+   "y": 54.579,
+   "yaw": 1.6166,
+   "length": 4.1,
+   "width": 1.78
+  },
+  {
+   "name": "pcar_019",
+   "x": -38.023,
+   "y": 45.47,
+   "yaw": -1.5871,
+   "length": 4.7,
+   "width": 1.85
+  },
+  {
+   "name": "pcar_020",
+   "x": -35.432,
+   "y": 45.051,
+   "yaw": -1.6119,
+   "length": 3.6,
+   "width": 1.65
+  },
+  {
+   "name": "pcar_021",
+   "x": -30.381,
+   "y": 45.422,
+   "yaw": -1.5278,
+   "length": 4.6,
+   "width": 1.9
+  },
+  {
+   "name": "pcar_022",
+   "x": -20.525,
+   "y": 45.47,
+   "yaw": 1.5969,
+   "length": 4.7,
+   "width": 1.85
+  }
+ ]
+}

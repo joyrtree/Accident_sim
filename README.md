@@ -18,6 +18,24 @@ Automotive Design & Development Digital Innovation Expo 2팀.
 
 실차 상태(2026-11-16): 레이더·IMU 배선과 데이터 수신(`read_sensors.py`)까지 확인. 구동·제동은 아직 실차에서 하지 않았다.
 
+## 지금까지 나온 결과 (2026-11-16)
+
+`sim2d/run_sim.py` 로 돌린 **2D 시뮬레이션** 결과다. 팔달관 주차장 지도(드론 측량 기반 점유 지도 + 주차 차량 배치)를
+그대로 가져와, ROS 노드와 같은 AEB·레이더 모델 코드로 통로 한가운데 0.5 m 장애물에 접근시켰다. Gazebo나 실차 주행이 아니다.
+
+![design chart](results/sim2d_design_chart.png)
+![scene](results/sim2d_scene_runs.png)
+
+- 이상적인 거리 센서라면 TTC 임계값 1.0~1.5 s 부터 어느 속도에서나 여유 0.3 m 를 남기고 선다.
+- 레이더 모델(±60°, 0.75 m 단위, 5 m)에서는 쓸 수 있는 임계값 구간이 위아래로 좁아진다.
+  - 아래쪽: 거리가 0.75 m 단위로만 보여서 임계값을 더 크게 잡아야 한다 (0.5 m/s 에서 2.0 s 이상).
+  - 위쪽: 빔이 넓어 통로 옆 주차 차량(레이더 값 2.25 m)에 먼저 반응한다. 0.5 m/s 에서 4.0 s 를 넘기면 장애물 11 m 앞에서 서 버린다.
+- 순항 속도 0.5 m/s 의 사용 가능 구간은 2.0~4.0 s, 최고 속도 0.8 m/s 에서는 1.0~2.5 s. 0.4~0.8 m/s 전체에서 통하는 값은 2.5 s.
+- 가정한 값: 레이더 갱신 10 Hz, 명령 지연 0.1 s. 레이더 사양은 LD2410C 매뉴얼 값, 가속 한계 1.0 m/s² 는 팀 시뮬레이션 설정값.
+  레이더가 빔 안의 가장 가까운 물체 하나만 알려준다고 본 것도 가정이다. `radar/log_radar.py` 실측으로 바꿔야 한다.
+
+다시 만들기: `python3 sim2d/run_sim.py` (약 9분). 숫자 전체는 `results/sim2d_sweep.csv`, `results/sim2d_summary.json`.
+
 ## 실행
 
 ### 1. 레이더 실측 (로봇의 라즈베리파이에서)
@@ -80,6 +98,7 @@ python3 -m pytest -q tests
 ```
 aeb/            AEB 로직·레이더 모델(aeb_core.py, ROS 무관)과 ROS 2 노드(aeb_node.py)
 radar/          실제 LD2410 프레임 파서와 로거
+sim2d/          주차장 지도 위 2D AEB 시뮬레이션 (Gazebo 불필요)과 그림
 analysis/       정지거리 모델, 설계 차트, bag 제동 분석
 tests/          오프라인 테스트
 results/        실행 결과 (CSV, PNG)
