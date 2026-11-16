@@ -1,0 +1,26 @@
+<section id="algo" data-transition="fade">
+<p class="eyebrow">우리가 만든 알고리즘</p>
+<h2>충돌까지 남은 시간으로 제동을 결정한다</h2>
+<div class="row" style="gap:16px">
+<div class="step"><p class="step-title">거리 d</p><p class="step-sub">레이더가 알려준 값</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C9541A"></x-shape>
+<div class="step"><p class="step-title">속도 v</p><p class="step-sub">바퀴 엔코더</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C9541A"></x-shape>
+<div class="step-dark"><p class="step-title">TTC = d ÷ v</p><p class="step-sub">충돌까지 남은 시간</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C9541A"></x-shape>
+<div class="step"><p class="step-title">TTC &lt; 기준?</p><p class="step-sub">작으면 즉시 제동</p></div>
+</div>
+<div class="row" style="gap:40px; align-items:center">
+<div class="col grow" style="gap:16px">
+<p class="cap">설계할 값은 하나</p><p class="mid">기준을 몇 초로?</p>
+<div class="card" style="padding:22px 28px"><p class="body"><b>너무 낮으면</b> 계단 거리 때문에 늦게 선다</p></div>
+<div class="card" style="padding:22px 28px"><p class="body"><b>너무 높으면</b> 옆 차에 속아 미리 선다</p></div>
+</div>
+<div class="col" style="gap:10px">
+<img class="pic" src="/_blob/1a1f3e72c58036bbf231d2fff927acf7" alt="기준 3.0초일 때 로봇이 장애물 0.9미터 앞에서 정상 정지한 2D 시뮬레이션 장면" style="width:640px; height:400px; object-fit:contain; background:#FFFFFF">
+<p class="small">제대로 동작할 때: 장애물 0.9 m 앞 정지 (기준 3.0초, 2D 시뮬레이션)</p>
+</div>
+</div>
+<p class="foot">같은 코드가 2D 시뮬레이션과 로봇용 ROS 2 노드에서 그대로 돕니다.</p>
+<aside>(30초) 알고리즘은 단순하게 잡았습니다. 레이더 거리를 로봇 속도로 나누면 충돌까지 남은 시간, TTC가 나옵니다. 이 값이 기준보다 작아지면 제동합니다. 설계할 값은 기준 하나입니다. 너무 낮으면 약점 1 때문에 늦게 서고, 너무 높으면 약점 2 때문에 미리 섭니다. 그래서 몇 초가 맞는지를 가상에서 찾았습니다.</aside>
+</section>
