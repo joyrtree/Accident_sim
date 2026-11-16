@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db3
+*.mp4
+results/aeb_log_*.csv
