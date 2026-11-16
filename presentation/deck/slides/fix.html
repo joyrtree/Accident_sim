@@ -1,0 +1,14 @@
+<section id="fix" data-transition="fade">
+<p class="sec">3 결과 ③ 설계 수정</p>
+<h2>고치면 29건이 2건. 가정이 틀리면 다시 17건</h2>
+<div class="row" style="gap:28px">
+<img class="pic" src="/_blob/965604d16d708c8219ffa8c3e2eb14b6" alt="설계 세 가지의 정면 충돌 건수 막대 그래프" style="width:960px; height:530px; object-fit:contain; background:#FFFFFF">
+<div class="col grow" style="gap:16px">
+<div class="card" style="gap:4px; padding:22px 26px"><p class="mini">설계를 고친 효과</p><p class="big" style="font-size:96px; color:#17794A">29 → 2건</p><p class="small">옆도 보는 센서를 더하고, 1.5 m 안이면 무조건 멈추게 했다.</p></div>
+<div class="card" style="gap:4px; padding:22px 26px; background:#F3EFFB"><p class="mini" style="color:#6B4FC0">그런데</p><p class="body" style="color:#101B2D">재 보지 않은 값 두 개(감속도, 제동 지연)를 나쁘게 잡으면 <b>17건</b>으로 돌아간다.</p></div>
+<div class="card" style="gap:4px; padding:22px 26px; background:#101B2D"><p class="lead" style="color:#F5F3EC; font-weight:700">가상 검증은 근거 있는 입력까지만 믿을 수 있다</p></div>
+</div>
+</div>
+<p class="foot">측면 센서는 가정이다(실제 로봇에는 전방 레이더 하나). 설계마다 303가지. 나쁜 값: 감속도 1.0→0.5 m/s², 지연 0.1→0.3 s. 상세는 부록 A6.</p>
+<aside>(30초) 그래서 설계를 고쳤습니다. 옆도 보는 센서를 더하고, 1.5미터 안에 뭔가 있으면 무조건 멈추게 했더니 정면 충돌이 스물아홉 건에서 두 건으로 줄었습니다. 그런데 문제가 남았습니다. 감속도와 제동 지연은 어느 문서에도 없어서 저희가 가정한 값인데, 이 둘을 나쁘게 잡으면 다시 열일곱 건이 됩니다. 저희 결론은 이것입니다. 가상 검증은 근거 있는 입력까지만 믿을 수 있다.</aside>
+</section>

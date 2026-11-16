@@ -1,0 +1,14 @@
+<section id="blind" data-transition="fade">
+<p class="sec">3 결과 ② 원인</p>
+<h2>느릴수록 사람이 옆에서 와서, 레이더에 안 보인다</h2>
+<div class="row" style="gap:28px">
+<img class="pic" src="/_blob/8d2f54152462b160e54eca6bb47380d7" alt="로봇이 느릴 때는 사람이 79도 방향에서 다가와 레이더 범위 밖에 있고, 빠를 때는 51도 방향이라 범위 안에 있다" style="width:1130px; height:540px; object-fit:contain; background:#FFFFFF">
+<div class="col grow" style="gap:16px">
+<div class="card" style="gap:8px; padding:24px 26px; background:#101B2D"><p class="mini" style="color:#FF9A5C">보이는 각도</p><p class="lead" style="color:#F5F3EC; font-weight:700">tan θ = 사람 속도 ÷ 로봇 속도</p></div>
+<div class="card" style="gap:8px; padding:24px 26px"><p class="body">부딪히는 길 위에 있으면 이 각도는 끝까지 변하지 않는다.</p></div>
+<div class="card" style="gap:8px; padding:24px 26px; background:#E4F1EA"><p class="body" style="color:#101B2D">이 식으로 그은 선이 시뮬레이션의 충돌 경계와 일치했다.</p></div>
+</div>
+</div>
+<p class="foot">예: 사람 1.0 m/s, 로봇 0.2 m/s면 θ = 79°. 좌우 60° 레이더에는 로봇이 사람 속도의 0.58배보다 빠를 때만 들어온다.</p>
+<aside>(35초) 원인은 속도가 아니라 시야각이었습니다. 왼쪽 그림을 보시면, 로봇이 느릴 때 사람은 거의 옆에서 다가옵니다. 사람이 초속 1미터, 로봇이 초속 0.2미터면 79도 방향입니다. 레이더는 좌우 60도만 봅니다. 그리고 부딪히는 길 위에 있으면 이 각도는 끝까지 변하지 않아서, 부딪힐 때까지 한 번도 보이지 않습니다. 로봇이 빠르면 51도라 보입니다. 이 식으로 그은 선이 시뮬레이션의 충돌 경계와 일치했습니다.</aside>
+</section>
