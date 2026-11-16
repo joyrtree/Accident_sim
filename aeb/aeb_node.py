@@ -50,7 +50,7 @@ class AebNode(Node):
         self.sensor = p('sensor', 'radar').value
         self.radar_half_fov = math.radians(p('radar_half_fov_deg', 60.0).value)
         self.radar = RadarModel(p('radar_res', 0.75).value, p('radar_hz', 10.0).value,
-                                p('radar_max', 6.0).value)
+                                p('radar_max', 5.0).value)
         self.out_dir = p('out_dir', os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                  '..', 'results')).value
         odom_topic = p('odom_topic', '/odom').value

@@ -1,0 +1,55 @@
+# Shared settings for the Gazebo runs. Source this file; do not execute it.
+# S1_ROOT must point at the team repo's autonomous_driving_simulation folder.
+: "${S1_ROOT:=$HOME/projects/s1_patrol_robot/autonomous_driving_simulation}"
+if [ ! -f "$S1_ROOT/patrol_ws/env.sh" ]; then
+  echo "S1_ROOT=$S1_ROOT 에 patrol_ws/env.sh 가 없습니다. export S1_ROOT=<.../autonomous_driving_simulation> 후 다시 실행하세요." >&2
+  return 1 2>/dev/null || exit 1
+fi
+source "$S1_ROOT/patrol_ws/env.sh"            # ROS_DOMAIN_ID=42, GZ_PARTITION=patrol_sim, ROS + workspace
+export S1_ROOT
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORLD=paldal_parking_night                      # <world name> in every paldal_parking_night*.sdf
+SPAWN_X=-34.3; SPAWN_Y=50.2                     # team spawn point: centre of the middle east-west aisle
+
+gz_set_pose() {   # name x y z yaw
+  python3 - "$@" <<'PY'
+import math, subprocess, sys
+name, x, y, z, yaw = sys.argv[1], *map(float, sys.argv[2:6])
+req = ('name: "%s" position {x: %f y: %f z: %f} orientation {x: 0 y: 0 z: %f w: %f}'
+       % (name, x, y, z, math.sin(yaw / 2), math.cos(yaw / 2)))
+subprocess.run(['gz', 'service', '-s', '/world/paldal_parking_night/set_pose', '--reqtype', 'gz.msgs.Pose',
+                '--reptype', 'gz.msgs.Boolean', '--timeout', '3000', '--req', req], check=False)
+PY
+}
+
+terrain_z() {     # x y  -> ground height from the team's terrain model (0 if unavailable)
+  python3 - "$1" "$2" <<'PY'
+import os, sys
+from pathlib import Path
+scene = Path(os.environ['S1_ROOT']) / 'scene'
+sys.path.insert(0, str(scene))
+try:
+    import yaml
+    from builder.terrain import Terrain
+    d = scene / 'paldal_parking'
+    t = Terrain.load(d, yaml.safe_load((d / 'scene.yaml').read_text()).get('terrain'))
+    print('%.3f' % t.z(float(sys.argv[1]), float(sys.argv[2])))
+except Exception as e:
+    print('0.0'); print('terrain unavailable: %s' % e, file=sys.stderr)
+PY
+}
+
+reset_robot() {   # put the robot back on the spawn point, facing east, and wait for it to settle
+  gz_set_pose patrol_bot "$SPAWN_X" "$SPAWN_Y" "$(python3 -c "print($(terrain_z $SPAWN_X $SPAWN_Y) + 0.05)")" 0.0
+  sleep 2
+}
+
+spawn_box() {     # name x y size_xy height  (dynamic, so it settles on the terrain)
+  local z; z=$(python3 -c "print($(terrain_z "$2" "$3") + $5 / 2 + 0.05)")
+  ros2 run ros_gz_sim create -world "$WORLD" -name "$1" -x "$2" -y "$3" -z "$z" -string \
+"<sdf version='1.9'><model name='$1'><link name='l'><inertial><mass>20</mass></inertial>\
+<collision name='c'><geometry><box><size>$4 $4 $5</size></box></geometry></collision>\
+<visual name='v'><geometry><box><size>$4 $4 $5</size></box></geometry>\
+<material><ambient>0.85 0.2 0.2 1</ambient><diffuse>0.85 0.2 0.2 1</diffuse><emissive>0.3 0.05 0.05 1</emissive></material></visual>\
+</link></model></sdf>"
+}

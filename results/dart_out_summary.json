@@ -1,0 +1,24 @@
+{
+ "params": {
+  "ped_speed_assumed": 1.4,
+  "ttc_th": 2.5,
+  "cross_x": -27.0,
+  "ped_y0": 52.4
+ },
+ "ideal": {
+  "collision": 5,
+  "avoided": 17,
+  "passed": 34,
+  "false_stop": 0,
+  "n": 56,
+  "max_impact_speed": 0.8
+ },
+ "radar": {
+  "collision": 3,
+  "avoided": 17,
+  "passed": 36,
+  "false_stop": 0,
+  "n": 56,
+  "max_impact_speed": 0.8
+ }
+}
