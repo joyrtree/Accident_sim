@@ -29,6 +29,7 @@ PED_Y0 = 52.4          # m    start: nose line of the north row (aisle centre is
 ROBOT_REAR, ROBOT_FRONT, ROBOT_HALF_W = 0.20, 0.10, 0.10   # body 0.30 x 0.20 m around the reference point
 TTC_TH = 2.5           # s    threshold chosen in the static-obstacle sweep
 D_STARTS = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]
+D_MIN = 0.0           # m    brake regardless of TTC inside this gap (0 = TTC rule only, as in the first sweep)
 
 
 def ped_seen(world, sx, sy, px, py, half_fov, max_range):
@@ -48,12 +49,12 @@ def run(world, v_set, d_start, sensor, ttc_th=TTC_TH, keep_trace=False):
     y = sp['y']
     x = min(sp['x'], CROSS_X - d_start - R.FRONT_OFFSET - v_set * 4.0 - 1.0)   # room to reach speed
     v, t, applied = 0.0, 0.0, 0.0
-    ctrl = AebController(v_set, ttc_th, a_brake=0.0, brake_delay=0.0, a_accel=R.A_LIMIT)
+    ctrl = AebController(v_set, ttc_th, a_brake=0.0, brake_delay=0.0, d_min=D_MIN, a_accel=R.A_LIMIT)
     radar = RadarModel(R.RADAR_RES, R.RADAR_HZ, R.RADAR_MAX)
     ideal = RadarModel(0.0, R.RADAR_HZ, 1e9)
     px, py, walking = CROSS_X, PED_Y0, False
     queue, trace = [], []
-    collided, min_sep, t_walk, braked_for_ped = False, float('inf'), None, None
+    collided, min_sep, t_walk, braked_for_ped, contact = False, float('inf'), None, None, ''
     half_fov = math.radians(R.RADAR_HALF_FOV)
     while t < 120.0:
         sx = x + R.FRONT_OFFSET
@@ -62,7 +63,8 @@ def run(world, v_set, d_start, sensor, ttc_th=TTC_TH, keep_trace=False):
         if walking:
             py -= PED_SPEED * R.DT
         # what the sensors see
-        beam_static = float(np.min(world.cast(sx, y, R.BEAM, R.RADAR_MAX + 1.0)))
+        beam = R.BEAM if abs(R.RADAR_HALF_FOV - 60.0) < 1e-9 else np.radians(np.arange(-R.RADAR_HALF_FOV, R.RADAR_HALF_FOV + 0.1, 2.0))
+        beam_static = float(np.min(world.cast(sx, y, beam, R.RADAR_MAX + 1.0)))
         beam_ped = ped_seen(world, sx, y, px, py, half_fov, R.RADAR_MAX)
         in_lane = abs(py - y) <= R.HALF_WIDTH + PED_RADIUS and px > sx
         lane_gap = (px - sx - PED_RADIUS) if in_lane else float('inf')
@@ -86,6 +88,8 @@ def run(world, v_set, d_start, sensor, ttc_th=TTC_TH, keep_trace=False):
             trace.append((t, x, v, px, py, sensed, ctrl.state))
         if walking and sep <= 0.0 and v > 0.02:
             collided = True
+            # front: the pedestrian is ahead of the front edge (robot runs into them); side: they walk into the body
+            contact = 'front' if px >= x + ROBOT_FRONT else 'side'
             break
         if walking and py < y - 3.0:             # pedestrian has left the aisle
             break
@@ -102,7 +106,7 @@ def run(world, v_set, d_start, sensor, ttc_th=TTC_TH, keep_trace=False):
         outcome = 'avoided'
     res = {'sensor': sensor, 'v_set': v_set, 'd_start': d_start, 'ttc_th': ttc_th, 'outcome': outcome,
            'min_sep': None if math.isinf(min_sep) else round(min_sep, 3), 'impact_speed': round(v, 3) if collided else 0.0,
-           'braked_for_ped': braked_for_ped}
+           'braked_for_ped': braked_for_ped, 'contact': contact}
     return (res, trace) if keep_trace else res
 
 

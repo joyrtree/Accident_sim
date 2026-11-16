@@ -1,0 +1,21 @@
+{
+ "extractor": "Claude (대화형 LLM), 2026-11-16",
+ "cards": [
+  "euroncap_vru",
+  "kr_child_accident",
+  "kr_walk_speed",
+  "ld2410_manual",
+  "robot_spec"
+ ],
+ "count": {
+  "grounded": 12,
+  "assumed": 3,
+  "rejected": 0
+ },
+ "assumed": [
+  "brake_delay",
+  "radar_rate",
+  "ped_radius"
+ ],
+ "rejected": []
+}

@@ -1,0 +1,395 @@
+{
+ "lateral_m": 2.2,
+ "ped_speeds": {
+  "0.7": "보호구역 기준의 느린 보행자",
+  "1.0": "보행신호 계산에 쓰는 일반 보행자",
+  "1.29": "실측 평균 보행자",
+  "1.389": "가림 차량 뒤에서 달려 나오는 어린이",
+  "2.222": "달리는 성인 (표적 속도 중 가장 빠른 값으로 해석)"
+ },
+ "assumed_inputs": [
+  "brake_delay",
+  "radar_rate",
+  "ped_radius"
+ ],
+ "designs": {
+  "A": {
+   "spec": {
+    "half_fov_deg": 60.0,
+    "d_min": 0.0,
+    "label": "전방 레이더 1개(좌우 60도), TTC 규칙만"
+   },
+   "nominal": {
+    "inputs": {
+     "accel_limit": 1.0,
+     "brake_delay": 0.1
+    },
+    "n_runs": 303,
+    "collisions": 93,
+    "front_collisions": 29,
+    "side_contacts": 64,
+    "front_no_brake": 25,
+    "no_brake_collisions": 89,
+    "outcomes": {
+     "collision": 93,
+     "avoided": 135,
+     "passed": 75
+    },
+    "interaction_rate": 0.752,
+    "collision_cells": {
+     "0.7": [
+      0.2,
+      0.3,
+      0.4
+     ],
+     "1.0": [
+      0.2,
+      0.3,
+      0.4,
+      0.5
+     ],
+     "1.29": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+     ],
+     "1.389": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+     ],
+     "2.222": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ]
+    },
+    "safe_limit_by_ped_speed": {
+     "0.7": null,
+     "1.0": null,
+     "1.29": null,
+     "1.389": null,
+     "2.222": null
+    },
+    "safe_limit": 0.0,
+    "max_impact_speed": 0.8
+   },
+   "pessimistic": {
+    "inputs": {
+     "accel_limit": 0.5,
+     "brake_delay": 0.3
+    },
+    "n_runs": 303,
+    "collisions": 109,
+    "front_collisions": 45,
+    "side_contacts": 64,
+    "front_no_brake": 31,
+    "no_brake_collisions": 95,
+    "outcomes": {
+     "collision": 109,
+     "avoided": 119,
+     "passed": 75
+    },
+    "interaction_rate": 0.752,
+    "collision_cells": {
+     "0.7": [
+      0.2,
+      0.3,
+      0.4,
+      0.6
+     ],
+     "1.0": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.8
+     ],
+     "1.29": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+     ],
+     "1.389": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ],
+     "2.222": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ]
+    },
+    "safe_limit_by_ped_speed": {
+     "0.7": null,
+     "1.0": null,
+     "1.29": null,
+     "1.389": null,
+     "2.222": null
+    },
+    "safe_limit": 0.0,
+    "max_impact_speed": 0.8
+   }
+  },
+  "B": {
+   "spec": {
+    "half_fov_deg": 85.0,
+    "d_min": 0.0,
+    "label": "측면 레이더 추가를 가정(좌우 85도), TTC 규칙만"
+   },
+   "nominal": {
+    "inputs": {
+     "accel_limit": 1.0,
+     "brake_delay": 0.1
+    },
+    "n_runs": 303,
+    "collisions": 49,
+    "front_collisions": 15,
+    "side_contacts": 34,
+    "front_no_brake": 1,
+    "no_brake_collisions": 34,
+    "outcomes": {
+     "collision": 49,
+     "avoided": 198,
+     "passed": 56
+    },
+    "interaction_rate": 0.815,
+    "collision_cells": {
+     "0.7": [
+      0.3
+     ],
+     "1.0": [
+      0.2,
+      0.3
+     ],
+     "1.29": [
+      0.2,
+      0.3
+     ],
+     "1.389": [
+      0.2,
+      0.3
+     ],
+     "2.222": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ]
+    },
+    "safe_limit_by_ped_speed": {
+     "0.7": 0.2,
+     "1.0": null,
+     "1.29": null,
+     "1.389": null,
+     "2.222": null
+    },
+    "safe_limit": 0.0,
+    "max_impact_speed": 0.7
+   },
+   "pessimistic": {
+    "inputs": {
+     "accel_limit": 0.5,
+     "brake_delay": 0.3
+    },
+    "n_runs": 303,
+    "collisions": 108,
+    "front_collisions": 49,
+    "side_contacts": 59,
+    "front_no_brake": 10,
+    "no_brake_collisions": 43,
+    "outcomes": {
+     "collision": 108,
+     "avoided": 139,
+     "passed": 56
+    },
+    "interaction_rate": 0.815,
+    "collision_cells": {
+     "0.7": [
+      0.2,
+      0.3,
+      0.6
+     ],
+     "1.0": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ],
+     "1.29": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ],
+     "1.389": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ],
+     "2.222": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ]
+    },
+    "safe_limit_by_ped_speed": {
+     "0.7": null,
+     "1.0": null,
+     "1.29": null,
+     "1.389": null,
+     "2.222": null
+    },
+    "safe_limit": 0.0,
+    "max_impact_speed": 0.7
+   }
+  },
+  "C": {
+   "spec": {
+    "half_fov_deg": 85.0,
+    "d_min": 1.6,
+    "label": "측면 레이더 추가를 가정(좌우 85도), TTC 규칙 + 레이더가 1.5 m 이하로 읽으면 제동"
+   },
+   "nominal": {
+    "inputs": {
+     "accel_limit": 1.0,
+     "brake_delay": 0.1
+    },
+    "n_runs": 303,
+    "collisions": 24,
+    "front_collisions": 2,
+    "side_contacts": 22,
+    "front_no_brake": 0,
+    "no_brake_collisions": 21,
+    "outcomes": {
+     "collision": 24,
+     "avoided": 253,
+     "passed": 26
+    },
+    "interaction_rate": 0.914,
+    "collision_cells": {
+     "0.7": [],
+     "1.0": [],
+     "1.29": [],
+     "1.389": [],
+     "2.222": [
+      0.7,
+      0.8
+     ]
+    },
+    "safe_limit_by_ped_speed": {
+     "0.7": 0.8,
+     "1.0": 0.8,
+     "1.29": 0.8,
+     "1.389": 0.8,
+     "2.222": 0.6
+    },
+    "safe_limit": 0.6,
+    "max_impact_speed": 0.7
+   },
+   "pessimistic": {
+    "inputs": {
+     "accel_limit": 0.5,
+     "brake_delay": 0.3
+    },
+    "n_runs": 303,
+    "collisions": 59,
+    "front_collisions": 17,
+    "side_contacts": 42,
+    "front_no_brake": 0,
+    "no_brake_collisions": 21,
+    "outcomes": {
+     "collision": 59,
+     "avoided": 218,
+     "passed": 26
+    },
+    "interaction_rate": 0.914,
+    "collision_cells": {
+     "0.7": [],
+     "1.0": [
+      0.7,
+      0.8
+     ],
+     "1.29": [
+      0.6,
+      0.7,
+      0.8
+     ],
+     "1.389": [
+      0.6,
+      0.7,
+      0.8
+     ],
+     "2.222": [
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+     ]
+    },
+    "safe_limit_by_ped_speed": {
+     "0.7": 0.8,
+     "1.0": 0.6,
+     "1.29": 0.5,
+     "1.389": 0.5,
+     "2.222": 0.2
+    },
+    "safe_limit": 0.2,
+    "max_impact_speed": 0.7
+   }
+  }
+ },
+ "baseline_grid": {
+  "n_runs": 56,
+  "ped_speed": 1.4,
+  "outcomes": {
+   "passed": 36,
+   "avoided": 17,
+   "collision": 3
+  },
+  "interaction_rate": 0.357,
+  "safe_limit": 0.5
+ }
+}

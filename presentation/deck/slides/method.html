@@ -1,0 +1,26 @@
+<section id="method" data-transition="fade">
+<p class="sec">3 방법 ① 파이프라인</p>
+<h2 class="claim">문서에서 뽑은 값만 시뮬레이션에 넣고, 뽑지 못한 값은 ‘가정’으로 따로 센다</h2>
+<div class="row" style="gap:12px">
+<div class="step" style="padding:22px 18px"><p class="mini">① 근거 카드 5장</p><p class="step-sub">보행자 충돌 시험 기준, 보행 속도 기준, 어린이 사고 통계, 레이더 설명서, 로봇 설정</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C9541A"></x-shape>
+<div class="step" style="padding:22px 18px"><p class="mini">② LLM 추출</p><p class="step-sub">값마다 근거 문장을 카드에서 글자 그대로 복사해 붙이게 한다</p><p class="tag" style="align-self:center">김형섭</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C9541A"></x-shape>
+<div class="step" style="padding:22px 18px"><p class="mini">③ 근거 대조 (코드)</p><p class="step-sub">문장이 카드에 있는가, 숫자가 그 문장 안에 있는가</p><p class="tag" style="align-self:center">김형섭</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C9541A"></x-shape>
+<div class="step" style="padding:22px 18px"><p class="mini">④ 디지털 트윈 계산</p><p class="step-sub">드론 측량 주차장에서 시나리오를 전부 실행</p><p class="tag-green" style="align-self:center">조예린 · 홍영기</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#C9541A"></x-shape>
+<div class="step-dark" style="padding:22px 18px"><p class="mini" style="color:#FF9A5C">⑤ 설계 판단</p><p class="step-sub">충돌이 남으면 설계를 고쳐 다시 실행</p><p class="tag-blue" style="align-self:center">박상형</p></div>
+</div>
+<div class="row" style="gap:24px">
+<div class="card" style="flex-direction:row; align-items:center; gap:36px; padding:24px 32px">
+<div class="col" style="gap:2px"><p class="kpi" style="font-size:56px">15개</p><p class="small">추출한 값</p></div>
+<div class="col" style="gap:2px"><p class="kpi" style="font-size:56px; color:#17794A">12</p><p class="small">근거 있음</p></div>
+<div class="col" style="gap:2px"><p class="kpi" style="font-size:56px; color:#6B4FC0">3</p><p class="small">가정</p></div>
+<div class="col" style="gap:2px"><p class="kpi" style="font-size:56px; color:#101B2D">0</p><p class="small">탈락</p></div>
+</div>
+<div class="card grow" style="gap:8px; padding:24px 28px"><p class="cap">대조 코드가 실제로 거르는지 확인했다</p><p class="td">지어낸 문장, 문장은 맞지만 숫자가 다른 값, 없는 카드를 넣으면 모두 탈락한다 (단위 시험 5개 통과).</p><p class="td">가정으로 남은 3개: 제동 지연, 레이더 갱신 주기, 보행자 크기.</p></div>
+</div>
+<p class="foot">추출은 대화형 LLM(Claude)으로 했고, 프롬프트·출력·대조 코드는 저장소 doc2test/ 에 있다. 표 1의 수치는 results/doc2test_grounding.json.</p>
+<aside>(25초) 방법입니다. 근거 자료를 카드 다섯 장으로 정리하고, 생성 AI에게 시뮬레이션 입력값을 뽑게 했습니다. 조건은 값마다 근거 문장을 글자 그대로 붙이는 것입니다. 그 문장이 카드에 실제로 있는지, 숫자가 그 안에 있는지는 코드가 대조합니다. 열다섯 개 중 열두 개는 근거가 있었고, 세 개는 어떤 문서에도 없어 가정으로 남았습니다.</aside>
+</section>

@@ -1,0 +1,26 @@
+<section id="model" data-transition="fade">
+<p class="sec">3 방법 ② 모델과 입력값</p>
+<h2 class="claim">시나리오는 문서의 시점 규칙을 따른다: 제동하지 않으면 정면에서 만나도록 보행자를 출발시킨다</h2>
+<div class="row" style="gap:28px">
+<div class="col" style="width:720px; gap:14px">
+<p class="eq">TTC = d / v<sub>r</sub> &lt; τ 이면 제동 &nbsp; (τ = 2.5 s)</p>
+<p class="eqn">식 (1) 제동 규칙. d: 레이더가 잰 거리, v<sub>r</sub>: 로봇 속도</p>
+<p class="eq">s = v<sub>r</sub> t<sub>d</sub> + v<sub>r</sub>² / (2a)</p>
+<p class="eqn">식 (2) 정지 거리. t<sub>d</sub>: 제동 지연, a: 감속도</p>
+<p class="eq">d<sub>0</sub> = v<sub>r</sub> · L / v<sub>p</sub> &nbsp; (L = 2.2 m)</p>
+<p class="eqn">식 (3) 보행자 출발 시점. v<sub>p</sub>: 보행자 속도, L: 차 앞줄에서 통로 가운데까지. d<sub>0</sub> 앞뒤 −1.5 ~ +1.0 m를 0.25 m 간격으로 실행</p>
+</div>
+<div class="col grow" style="gap:0">
+<div class="thead"><p class="th" style="width:250px">입력</p><p class="th" style="width:340px">값</p><p class="th" style="flex:1">출처</p></div>
+<div class="trow"><p class="td" style="width:250px">보행자 속도 v<sub>p</sub></p><p class="td" style="width:340px">0.70, 1.00, 1.29, 1.39, 2.22 m/s</p><p class="td" style="flex:1">보행신호 기준, 실측 연구, 시험 기준 [6][11]</p></div>
+<div class="trow"><p class="td" style="width:250px">로봇 속도 v<sub>r</sub></p><p class="td" style="width:340px">0.2 ~ 0.8 m/s (7단계)</p><p class="td" style="flex:1">로봇 설정 (미실측)</p></div>
+<div class="trow"><p class="td" style="width:250px">레이더</p><p class="td" style="width:340px">분해능 0.75 m, 좌우 60°, 5 m</p><p class="td" style="flex:1">센서 설명서</p></div>
+<div class="trow"><p class="td" style="width:250px">감속도 a</p><p class="td" style="width:340px">1.0 m/s²</p><p class="td" style="flex:1">로봇 설정 (미실측)</p></div>
+<div class="trow"><p class="td" style="width:250px; color:#6B4FC0">제동 지연 t<sub>d</sub></p><p class="td" style="width:340px">0.1 s</p><p class="td" style="flex:1; color:#6B4FC0">가정</p></div>
+<div class="trow"><p class="td" style="width:250px; color:#6B4FC0">레이더 주기</p><p class="td" style="width:340px">10 Hz</p><p class="td" style="flex:1; color:#6B4FC0">가정</p></div>
+<div class="trow"><p class="td" style="width:250px; color:#6B4FC0">보행자 크기</p><p class="td" style="width:340px">반지름 0.25 m</p><p class="td" style="flex:1; color:#6B4FC0">가정</p></div>
+</div>
+</div>
+<p class="foot">표 2. 입력값과 출처. 대상은 아주대 스터디의 순찰 로봇(조립 중)이며, 2D 운동학 시뮬레이션이다. Gazebo나 실물 실험이 아니다.</p>
+<aside>(20초) 모델은 단순합니다. 제동 규칙은 거리를 속도로 나눈 시간이 2.5초보다 작으면 멈추는 것입니다. 달라진 것은 시나리오입니다. 유럽 신차 평가의 시점 규칙을 그대로 가져와, 로봇이 제동하지 않으면 보행자와 정면에서 만나도록 출발 시점을 계산했습니다. 표에서 보라색 세 개가 근거 없이 남은 입력입니다.</aside>
+</section>

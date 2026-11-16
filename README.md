@@ -1,121 +1,61 @@
-# Japan_presentation_project
+# 문서에서 검증까지 (doc2test)
 
-2026 Future Vehicle Global Leadership Program (나고야, 11/25~28) 팀 세미나 발표 준비 레포.
-Automotive Design & Development Digital Innovation Expo 2팀.
+2026 Future Vehicle Global Leadership Program, Automotive Design & Development Digital Innovation Expo 2팀의 팀 세미나 준비 저장소.
 
-## 주제
+**질문**: 문서와 생성 AI로 만든 가상 검증 결과는 실차에서 어디까지 유효한가.
 
-**드론으로 만든 디지털 트윈에서, 실차보다 먼저 사고 상황을 검증한다.**
+**한 일**: 근거 문서에서 LLM으로 시뮬레이션 입력값을 뽑고, 값마다 붙인 근거 문장이 원문에 있는지 코드로 대조한 뒤, 드론 측량으로 만든 아주대 팔달관 주차장 지도에서 "차 사이로 보행자가 나오는 상황"을 계산했다. 대상은 스터디에서 조립 중인 순찰 로봇(전방 레이더 HLK-LD2410)이다.
 
-우리 스터디의 야간 순찰 로봇([s1_patrol_robot](https://github.com/ornithopter-hb/s1_patrol_robot))은 아직 센서 배선 단계다.
-그래서 드론 측량으로 만든 아주대 팔달관 주차장 가상 맵 위에서, 로봇에 달린 24GHz 레이더(HLK-LD2410)의 특성을 넣은
-자동 긴급제동(AEB)을 먼저 설계하고 사고 상황으로 검증했다.
+## 결과 (2D 운동학 시뮬레이션. Gazebo·실물 실험이 아님)
 
-| 단계 | 질문 | 코드 | 결과 |
+| | 임의로 정한 격자 (`sim2d/dart_out.py`) | 문서 근거 시나리오 (`doc2test/`) |
+|---|---|---|
+| 경우의 수 | 56 | 설계마다 303 |
+| 로봇과 보행자가 만나지도 않은 경우 | 36 | 75 (설계 A) |
+| 충돌 | 3건, 모두 0.6 m/s 이상 | 정면 충돌 29건, 그중 25건은 제동 없음 (설계 A) |
+| 결론 | "0.5 m/s 이하는 안전" | 그 결론은 격자가 만든 착시. 충돌은 느린 쪽에서 났다 |
+
+원인: 충돌 코스의 보행자는 보이는 각도가 변하지 않는다. $\tan\theta = v_p / v_r$ 이므로 좌우 60° 레이더에는 $v_r > v_p/\tan 60^\circ \approx 0.58\,v_p$ 일 때만 들어온다. 이 식이 계산에서 나온 충돌 경계와 일치한다.
+
+| 설계 | 내용 | 정면 충돌 (기본 입력 / 나쁜 값) | 안전 속도 |
 |---|---|---|---|
-| 1. 기준값 설계 | 제동 기준(TTC)을 몇 초로 잡아야 하나 | `sim2d/run_sim.py` | 0.5 m/s 에서 2.0~4.0초, 채택 2.5초 |
-| 2. 사고 상황 검증 | 주차 차량 사이에서 보행자가 튀어나오면 | `sim2d/dart_out.py` | 56개 상황 중 충돌 3건, 0.5 m/s 이하에서는 0건 |
-| 3. 3D 확인 (예정) | Gazebo에서도 같은 결과가 나오나 | `gazebo/` | 동방 PC에서 실행 예정 |
+| A | 전방 레이더(좌우 60°), TTC 규칙 | 29 / 45 | 없음 |
+| B | 측면 센서를 더해 좌우 85° (가정) | 15 / 49 | 없음 |
+| C | B + 레이더가 1.5 m 이하로 읽으면 제동 | 2 / 17 | 0.6 / 0.2 m/s |
 
-## 결과
+"나쁜 값"은 근거 없는 입력 두 개(감속도 1.0→0.5 m/s², 제동 지연 0.1→0.3 s)를 불리하게 잡은 경우다. 설계 수정의 효과가 이 두 값에 달려 있다는 것이 이 실험의 한계이자, 박람회에서 묻는 내용이다.
 
-두 단계 모두 **2D 시뮬레이션**이다. 팔달관 주차장 지도(드론 측량 기반 점유 지도 + 주차 차량 배치)를 가져와,
-ROS 노드와 같은 AEB·레이더 모델 코드(`aeb/aeb_core.py`)로 돌렸다. Gazebo나 실차 주행 결과가 아니다.
+정면 충돌은 보행자가 로봇 앞머리보다 앞에 있을 때 닿은 경우다. 보행자가 로봇 옆으로 걸어 들어온 접촉(설계 A 64건, C 22건)은 제동으로 막을 수 없어 따로 셌다.
 
-### 1단계: 정지 장애물로 제동 기준 정하기 (770회)
-
-![chart](presentation/figures/chart_radar.png)
-
-- 로봇은 TTC(거리 ÷ 속도)가 기준보다 작아지면 제동한다.
-- 기준이 너무 낮으면: 레이더가 거리를 0.75 m 단위로만 알려줘서 늦게 선다 (주황·빨강).
-- 기준이 너무 높으면: ±60° 넓은 빔에 통로 옆 주차 차량이 먼저 잡혀 엉뚱한 곳에서 선다 (보라).
-- 순항 속도 0.5 m/s 의 사용 가능 구간은 2.0~4.0초. 0.4~0.8 m/s 전체에서 통하는 2.5초를 채택했다.
-
-| 정상 정지 (기준 3.0초) | 오제동 (기준 7.0초) |
-|---|---|
-| ![ok](presentation/figures/scene_ok.png) | ![false](presentation/figures/scene_false.png) |
-
-### 2단계: 사고 상황 - 주차 차량 사이 보행자 돌출 (56개 상황 × 센서 2종)
-
-![grid](presentation/figures/dart_grid.png)
-
-- 보행자(1.4 m/s)가 주차 차량 사이에서 통로로 나온다. 로봇 속도 7가지 × 튀어나오는 순간의 거리 8가지.
-- 우리 레이더: 충돌 3건, 모두 0.6 m/s 이상 + 1.0 m 앞 돌출. **0.5 m/s 이하에서는 충돌 0건.**
-- 정면만 보는 센서: 충돌 5건. 넓은 빔은 오제동의 원인이지만, 옆에서 나오는 사람을 더 일찍 본다.
-- 설계 결론: 제동 기준 2.5초 + 주차 차량 옆 통로 속도 0.5 m/s 이하.
-- 회색 점은 보행자가 먼저 지나가서 제동 없이 충돌도 없었던 경우다.
-
-### 가정과 한계
-
-- 레이더 사양(±60°, 0.75 m 단위, 5 m)은 LD2410C 매뉴얼 값. 갱신 10 Hz 는 가정이다.
-- 레이더가 빔 안에서 가장 가까운 물체 하나의 거리만 알려준다고 가정했다.
-- 명령 지연 0.1초, 보행자 속도 1.4 m/s 는 가정. 가속 한계 1.0 m/s² 는 팀 시뮬레이션 설정값.
-- 점 하나가 직진하는 운동학 모델이다. 미끄러짐, 센서 잡음, 경사는 없다.
-- `radar/log_radar.py` 로 실제 레이더를 재면 위 가정값을 실측값으로 바꿀 수 있다.
-
-## 동방 PC에서 Gazebo로 돌리기
-
-스크립트는 팀 레포의 launch 파일과 토픽 이름에 맞춰 작성했지만 **아직 실제 Gazebo에서 한 번도 돌려보지 않았다.**
-첫 실행은 눈으로 확인하면서 한다. Gazebo Harmonic + ROS 2 Humble 이 필요하다 (팀 레포 `scripts/install_gazebo_harmonic.sh`).
+## 실행
 
 ```bash
-# 0. 한 번만: 팀 레포 빌드
-export S1_ROOT=~/projects/s1_patrol_robot/autonomous_driving_simulation     # 실제 경로로
-cd $S1_ROOT/patrol_ws && source env.sh && colcon build --symlink-install
-
-# 터미널 1: 시뮬레이션 (가상 LiDAR 켜기. 실차에는 없고, 주변 형상의 정답값으로만 쓴다)
-source <이 레포>/gazebo/common.sh
-ros2 launch patrol_gazebo sim.launch.py use_lidar:=true world:=paldal_parking_night_dusk.sdf
-
-# 터미널 2: 1단계 - 정지 장애물, 기준 2.0 / 2.5 / 3.0 / 7.0초
-bash gazebo/run_static.sh 0.5 "2.0 2.5 3.0 7.0"
-
-# 2단계 - 보행자 돌출 (터미널 2에서 로봇 리셋 후 AEB 노드, 터미널 3에서 보행자)
-source gazebo/common.sh && reset_robot
-python3 aeb/aeb_node.py --ros-args -p use_sim_time:=true -p odom_topic:=/ground_truth/odom -p v_set:=0.5 -p ttc_th:=2.5
-python3 gazebo/dart_out_gz.py --d-start 1.5        # 터미널 3 (common.sh 를 source 한 뒤)
+python3 -m pytest -q tests                 # 17개
+python3 doc2test/make_prompt.py            # 1) 이 출력을 대화형 LLM에 붙이고, 답을 doc2test/extracted.json 에 저장
+python3 doc2test/check_grounding.py        # 2) 근거 대조: 근거 있음 / 가정 / 탈락
+python3 doc2test/run_scenarios.py          # 3) 시나리오 실행 (1,818건, 2코어에서 약 8분)
+python3 doc2test/plot_compare.py           #    그림 2장
 ```
 
-확인할 것과 캡처할 것:
+## 11/27 밤 재실험 (4인)
 
-1. 맵이 뜨고 로봇이 통로 가운데에 서 있는지 → **캡처 1: 디지털 트윈 전경**
-2. `ros2 topic hz /scan` 이 10 Hz 근처인지 (가상 LiDAR 는 GPU 렌더링이 필요하다)
-3. 기준 2.5초에서 빨간 상자 앞에 서는지 → **캡처 2: 정지 장면**, `results/aeb_runs.csv` 의 `stop_gap` 을 2D 결과(0.5 m/s·3.0초에서 0.90 m)와 비교
-4. 기준 7.0초에서 출발 직후 서 버리는지 → **캡처 3: 오제동 장면**
-5. 보행자 상자가 통로를 건널 때 로봇이 서는지 → **캡처 4: 사고 상황**
+1. 각자 부스 메모를 `doc2test/notes/이름.md`로 적는다 (형식은 `doc2test/notes/README.md`).
+2. 김형섭: 위 1)~2)를 다시 실행한다. 탈락이 있으면 메모 문장을 고치지 말고 추출을 다시 한다.
+3. 홍영기: 근거가 생긴 값으로 `doc2test/assumptions.json`을 고친다. 근거가 없으면 그대로 둔다.
+4. 조예린: 3)을 실행한다. 박상형: 그림을 그리고 `results/doc2test_summary.json`의 수치를 발표 자료 표 4와 대조한다.
 
-Gazebo 결과가 2D 결과와 다르게 나오면 그대로 기록한다. 캡처에는 "Gazebo 시뮬레이션"이라고 적는다.
+실행하지 못했으면 발표 자료 10장의 제목을 "재실험 계획"으로 바꾼다.
 
-오토레이스 맵(Gazebo Classic, 터틀봇3)에서도 `-p odom_topic:=/odom -p sim:=autorace` 로 같은 AEB 노드가 돈다.
+## 구성
 
-## 다시 만들기
-
-```bash
-python3 -m pytest -q tests            # 오프라인 테스트
-python3 sim2d/run_sim.py              # 1단계 (약 9분)
-python3 sim2d/dart_out.py             # 2단계 (약 30초)
-python3 presentation/figures/make_figs.py && python3 presentation/figures/make_figs_dart.py   # 발표용 그림 (경로는 파일 상단에서 수정)
-python3 radar/log_radar.py --seconds 30 --out radar_walk.csv    # 로봇의 Pi 에서: 실제 레이더 갱신 주기·거리 단위 측정
-python3 analysis/bag_brake.py normal_0.db3                      # 선택: 터틀봇 bag 에서 소형 로봇 제동 특성 참고값
-```
+- `doc2test/` 근거 카드, 추출 프롬프트와 결과, 근거 대조, 시나리오 실행, 가설 기록(`hypotheses.md`)
+- `sim2d/`, `aeb/` 2D 시뮬레이터와 제동 로직 (ROS 없이 실행). `analysis/`, `radar/`, `gazebo/` 보조 도구. `gazebo/`는 실제 Gazebo에서 실행해 본 적이 없다.
+- `presentation/` 발표 자료 원본(`deck/`), 그림, 현장 질문지(`fieldkit.md`)
+- `docs/` 첫 버전(임의 격자 실험)의 README와 개요
 
 ## 표기 원칙
 
-- 실물로 한 것: 레이더·IMU 배선, 레이더 데이터 수신(`read_sensors.py`). 여기까지만 "실물"이라고 쓴다.
-- 시뮬레이션 결과에는 "2D 시뮬레이션" 또는 "Gazebo 시뮬레이션"이라고 적는다. 실차 주행·제동 실험은 하지 않았다.
-- 실차 센서는 레이더다. LiDAR 라고 쓰지 않는다.
-- 드론 측량, 주차장 디지털 트윈, 로봇 시뮬레이션은 스터디의 작업물이다. 발표 자료에 제작자를 적는다.
-- 부스 답변과 인터뷰는 현장에서 실제로 들은 내용만 싣는다.
-
-## 폴더
-
-```
-aeb/            AEB 로직·레이더 모델(aeb_core.py, ROS 무관)과 ROS 2 노드(aeb_node.py)
-sim2d/          주차장 지도 위 2D 시뮬레이션: 1단계 run_sim.py, 2단계 dart_out.py
-gazebo/         동방 PC 용 Gazebo 실행 스크립트 (미검증)
-radar/          실제 LD2410 프레임 파서와 로거
-analysis/       정지거리 모델, 설계 차트, bag 제동 분석
-presentation/   목차, 발표용 그림
-results/        시뮬레이션 결과 (CSV, JSON, PNG)
-tests/          오프라인 테스트
-```
+- 스터디 로봇의 센서는 레이더다. LiDAR라고 쓰지 않는다.
+- 이 저장소의 결과는 모두 2D 시뮬레이션이다. 실물이나 Gazebo 결과로 쓰지 않는다.
+- LLM 추출은 Claude(대화형)로 했다. 프롬프트와 출력은 `doc2test/`에 있다.
+- 발표 자료의 "예상" 칸은 현장 답으로 바꾼 뒤에 제출한다.

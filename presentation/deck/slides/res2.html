@@ -1,0 +1,25 @@
+<section id="res2" data-transition="fade">
+<p class="sec">4 결과 ② 원인과 설계 수정</p>
+<h2 class="claim">원인은 속도가 아니라 시야각이다. 충돌 코스의 보행자는 보이는 각도가 끝까지 변하지 않는다</h2>
+<div class="row" style="gap:28px">
+<div class="col" style="width:560px; gap:12px">
+<p class="eq">tan θ = v<sub>p</sub> / v<sub>r</sub></p>
+<p class="eqn">식 (4) 충돌 코스에서 보행자가 보이는 각도 θ. 둘 다 등속이면 θ는 일정하다</p>
+<p class="eq">v<sub>r</sub> &gt; v<sub>p</sub> / tan 60° ≈ 0.58 v<sub>p</sub></p>
+<p class="eqn">식 (5) 좌우 60° 레이더에 보행자가 들어오는 조건</p>
+<div class="card" style="gap:8px; padding:20px 24px"><p class="td">보행자가 1.0 m/s면 로봇이 0.58 m/s보다 느릴 때 끝까지 시야 밖이다. 그림 1(b)의 검은 선이 식 (5)이고, 계산에서 나온 충돌 경계와 일치한다.</p></div>
+</div>
+<div class="col grow" style="gap:8px">
+<img class="pic" src="/_blob/6c90c614ce1a3d943842469133b6ab68" alt="설계 A, B, C의 정면 충돌 결과" style="width:1070px; height:375px; object-fit:contain; background:#FFFFFF">
+<p class="caption">그림 2. 설계 세 가지의 정면 충돌. 빗금은 근거 없는 입력(감속도, 제동 지연)을 나쁘게 잡을 때만 충돌.</p>
+<div class="col" style="gap:0">
+<div class="thead"><p class="th" style="width:70px">설계</p><p class="th" style="flex:1">내용</p><p class="th" style="width:200px">정면 충돌</p><p class="th" style="width:200px">안전 속도</p></div>
+<div class="trow" style="padding:7px 0"><p class="td" style="width:70px">A</p><p class="td" style="flex:1">전방 레이더(좌우 60°), 식 (1)만</p><p class="td" style="width:200px">29 / 45건</p><p class="td" style="width:200px">없음</p></div>
+<div class="trow" style="padding:7px 0"><p class="td" style="width:70px">B</p><p class="td" style="flex:1">측면 센서를 더해 좌우 85°</p><p class="td" style="width:200px">15 / 49건</p><p class="td" style="width:200px">없음</p></div>
+<div class="trow" style="padding:7px 0"><p class="td" style="width:70px">C</p><p class="td" style="flex:1">B + 1.5 m 이하로 읽으면 제동</p><p class="td" style="width:200px; font-weight:700; color:#101B2D">2 / 17건</p><p class="td" style="width:200px; font-weight:700; color:#101B2D">0.6 / 0.2 m/s</p></div>
+</div>
+</div>
+</div>
+<p class="foot">표 3. 앞 숫자는 기본 입력(감속도 1.0 m/s², 지연 0.1 s), 뒤 숫자는 나쁜 값(0.5 m/s², 0.3 s). 설계 B·C의 측면 센서는 가정이며 시나리오는 설계마다 303가지.</p>
+<aside>(35초) 원인은 속도가 아니라 시야각이었습니다. 충돌 코스에 있는 보행자는 보이는 각도가 끝까지 변하지 않습니다. 그 각도는 두 속도의 비로 정해져서, 로봇이 느릴수록 보행자는 옆에서 다가오고 좌우 60도 레이더 밖에 머뭅니다. 이 식이 계산 결과의 경계와 일치했습니다. 그래서 설계를 고쳤습니다. 측면 센서와 최소 거리 규칙을 더한 설계 C는 정면 충돌이 스물아홉 건에서 두 건으로 줄었습니다. 그런데 근거 없는 입력 두 개를 나쁘게 잡으면 다시 열일곱 건이 됩니다.</aside>
+</section>

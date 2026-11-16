@@ -1,0 +1,18 @@
+{"extractor": "Claude (대화형 LLM), 2026-11-16",
+ "items": [
+  {"param": "ped_speed", "label": "보호구역 기준의 느린 보행자", "value": 0.7, "unit": "m/s", "source": "kr_walk_speed", "quote": "노인보호구역과 어린이보호구역에서는 교통약자를 고려해 보행속도를 0.7 m/s까지 낮춰 적용한다."},
+  {"param": "ped_speed", "label": "보행신호 계산에 쓰는 일반 보행자", "value": 1.0, "unit": "m/s", "source": "kr_walk_speed", "quote": "일반 횡단보도 보행신호 시간은 보행속도 1.0 m/s를 적용해 계산한다."},
+  {"param": "ped_speed", "label": "실측 평균 보행자", "value": 1.29, "unit": "m/s", "source": "kr_walk_speed", "quote": "실측 연구에서 일반인의 평균 보행속도는 1.29 m/s였다."},
+  {"param": "ped_speed", "label": "가림 차량 뒤에서 달려 나오는 어린이", "value": 5, "unit": "km/h", "source": "euroncap_vru", "quote": "CPNC-50에서 보행자 속도는 5 km/h이고 시험 차량 속도는 20~60 km/h다."},
+  {"param": "ped_speed", "label": "달리는 성인 (표적 속도 중 가장 빠른 값으로 해석)", "value": 8, "unit": "km/h", "source": "euroncap_vru", "quote": "성인 보행자 표적의 이동 속도는 3, 5, 8 km/h 중에서 고른다."},
+  {"param": "timing", "label": "제동하지 않으면 정면 가운데에서 만나도록 출발 시점을 맞춘다", "value": 50, "unit": "%", "source": "euroncap_vru", "quote": "충돌 지점은 제동하지 않았을 때 차량 폭의 50% 지점이 보행자와 만나도록 시간을 맞춘다."},
+  {"param": "occlusion", "label": "보행자는 주차된 차량에 가려져 있다", "value": 1, "unit": "bool", "source": "euroncap_vru", "quote": "CPNC-50에서 보행자는 주차된 차량에 가려져 있어 미리 인지하기 어렵다."},
+  {"param": "radar_res", "label": "레이더 거리 분해능", "value": 0.75, "unit": "m", "source": "ld2410_manual", "quote": "레이더의 거리 분해능은 0.75 m다."},
+  {"param": "radar_half_fov", "label": "레이더 감지 각도(한쪽)", "value": 60, "unit": "deg", "source": "ld2410_manual", "quote": "레이더의 감지 각도는 좌우 60도다."},
+  {"param": "radar_max", "label": "레이더 최대 감지 거리", "value": 5, "unit": "m", "source": "ld2410_manual", "quote": "레이더의 최대 감지 거리는 5 m다."},
+  {"param": "accel_limit", "label": "로봇 최대 가감속 (설정값, 미실측)", "value": 1.0, "unit": "m/s2", "source": "robot_spec", "quote": "시뮬레이션 설정에서 로봇의 최대 가속도는 1.0 m/s²이다."},
+  {"param": "speed_max", "label": "로봇 최고 속도 (설정값)", "value": 0.8, "unit": "m/s", "source": "robot_spec", "quote": "시뮬레이션 설정에서 로봇의 최고 속도는 0.8 m/s이다."},
+  {"param": "brake_delay", "label": "명령에서 감속 시작까지의 지연 (가정)", "value": 0.1, "unit": "s", "source": "none", "quote": ""},
+  {"param": "radar_rate", "label": "레이더 갱신 주기 (가정)", "value": 10, "unit": "Hz", "source": "none", "quote": ""},
+  {"param": "ped_radius", "label": "보행자를 원으로 본 반지름 (가정)", "value": 0.25, "unit": "m", "source": "none", "quote": ""}
+ ]}
