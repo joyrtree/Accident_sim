@@ -96,16 +96,16 @@ fig.tight_layout(); save(fig, 'v_blind.png')
 fig, ax = plt.subplots(figsize=(10.5, 5.8), dpi=150)
 names = ['A', 'B', 'C']
 labels = ['지금 설계\n앞만 본다', '옆도 본다', '옆도 보고\n가까우면 무조건 정지']
-nom = [S['designs'][d]['nominal']['front_collisions'] for d in names]
-pes = [S['designs'][d]['pessimistic']['front_collisions'] for d in names]
+nom = [sum(len(v) for v in S['designs'][d]['nominal']['collision_cells'].values()) for d in names]
+pes = [sum(len(v) for v in S['designs'][d]['pessimistic']['collision_cells'].values()) for d in names]
 for i, (n, p) in enumerate(zip(nom, pes)):
     ax.bar(i - 0.2, n, 0.38, color=RED if i < 2 else GREEN)
     ax.bar(i + 0.2, p, 0.38, color='white', ec=PURPLE, hatch='//', lw=2)
-    ax.text(i - 0.2, n + 1.2, '%d건' % n, ha='center', fontsize=30, weight='bold', color=INK)
-    ax.text(i + 0.2, p + 1.2, '%d건' % p, ha='center', fontsize=24, color=PURPLE, weight='bold')
+    ax.text(i - 0.2, n + 1.2, '%d개' % n, ha='center', fontsize=30, weight='bold', color=INK)
+    ax.text(i + 0.2, p + 1.2, '%d개' % p, ha='center', fontsize=24, color=PURPLE, weight='bold')
 ax.set_xticks(range(3)); ax.set_xticklabels(labels, fontsize=21, color=INK)
-ax.set_yticks([]); ax.set_ylim(0, 80)
-ax.bar(0, 0, color=RED, label='정면 충돌 (지금 쓰는 입력값)')
+ax.set_yticks([]); ax.set_ylim(0, 50)
+ax.bar(0, 0, color=RED, label='정면 충돌이 난 조합 (35개 중)')
 ax.bar(0, 0, color='white', ec=PURPLE, hatch='//', label='재 보지 않은 값 두 개를 나쁘게 잡으면')
 ax.legend(fontsize=19, frameon=False, loc='upper right')
 clean(ax); fig.tight_layout(); save(fig, 'v_fix.png')

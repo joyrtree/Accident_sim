@@ -1,0 +1,18 @@
+<section id="calc" data-transition="fade">
+<p class="sec">3 결과 ① 사전 계산</p>
+<h2>먼저 1,818건을 계산해, 볼 곳을 좁혔다</h2>
+<div class="row" style="gap:24px">
+<div class="card" style="width:720px; gap:8px; padding:24px 28px">
+<p class="cap">문서 규칙대로 정면에서 만나게 맞춘 결과 [6]</p>
+<img src="/_blob/7305b956c616ddc7dfc307d57810a89c" alt="보행자 속도와 로봇 속도 조합별 충돌 결과. 느린 로봇 쪽이 빨간색" style="width:640px; height:417px; object-fit:contain; align-self:center">
+<p class="small">빨강: 정면 충돌, 초록: 없음. 검은 선은 다음 장의 식.</p>
+</div>
+<div class="col grow" style="gap:14px">
+<div class="card" style="gap:6px; padding:22px 26px"><p class="mini">알게 된 것 ①</p><p class="body">처음에 임의로 정한 56가지는 36가지가 <b>만나지도 않았다</b>. ‘느리면 안전하다’는 첫 결론은 착시였다.</p></div>
+<div class="card" style="gap:6px; padding:22px 26px"><p class="mini">알게 된 것 ②</p><p class="body">속도 조합 35개 중 <b style="color:#D83A3A">26개에서 정면 충돌</b>. 그것도 느린 로봇 쪽에서 났다.</p></div>
+<div class="card" style="gap:6px; padding:22px 26px; background:#101B2D"><p class="mini" style="color:#FF9A5C">계산의 쓸모</p><p class="lead" style="color:#F5F3EC; font-weight:700">계산 1,818건(8분) → Gazebo 10건 → 실물 2건</p><p class="small" style="color:#C9D2E0">결과가 바뀌는 경계만 골라 3D와 실물로 넘겼다.</p></div>
+</div>
+</div>
+<p class="foot">운동학 계산이며 3D 물리나 실물이 아니다. 사람이 로봇 옆으로 걸어 들어온 접촉(64건)은 제동으로 막을 수 없어 정면 충돌과 따로 셌다. 상세는 부록.</p>
+<aside>(25초) 먼저 계산부터 했습니다. 문서의 규칙대로, 제동하지 않으면 정면에서 만나도록 시점을 맞춰 천팔백여 건을 계산했습니다. 두 가지를 알았습니다. 처음에 임의로 정한 조건은 대부분 만나지도 않아서, 느리면 안전하다는 첫 결론이 착시였습니다. 그리고 속도 조합 서른다섯 개 중 스물여섯 개에서 정면 충돌이 났는데, 느린 로봇 쪽이었습니다. 이 계산으로 3D에서 볼 열 건을 골랐습니다.</aside>
+</section>
