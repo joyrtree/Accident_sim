@@ -44,9 +44,9 @@ python3 doc2test/plot_compare.py           #    그림 2장
 1. 각자 부스 메모를 `doc2test/notes/이름.md`로 적는다 (형식은 `doc2test/notes/README.md`).
 2. 김형섭: 위 1)~2)를 다시 실행한다. 탈락이 있으면 메모 문장을 고치지 말고 추출을 다시 한다.
 3. 홍영기: 근거가 생긴 값으로 `doc2test/assumptions.json`을 고친다. 근거가 없으면 그대로 둔다.
-4. 조예린: 3)을 실행한다. 박상형: 그림을 그리고 `results/doc2test_summary.json`의 수치를 발표 자료 12장의 숫자와 대조한다.
+4. 조예린: 3)을 실행한다. 박상형: 그림을 그리고 `results/doc2test_summary.json`의 수치를 발표 자료 11장의 숫자와 대조한다.
 
-실행하지 못했으면 발표 자료 12장의 제목을 "재실험 계획"으로 바꾼다.
+실행하지 못했으면 발표 자료 11장의 제목을 "재실험 계획"으로 바꾼다.
 
 ## Gazebo로 확인하기: 돌리고 넘길 것
 
