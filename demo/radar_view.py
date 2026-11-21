@@ -3,7 +3,8 @@
 
   python3 demo/radar_view.py
 
-Takes the virtual LiDAR (/scan, needs use_lidar:=true) and applies the same radar model as the study:
+Takes the Gazebo ray sensor on the senior's robot (/scan, needs use_lidar:=true; the real robot has no LiDAR,
+the ray sensor only stands in for the radar's geometry) and applies the same radar model as the study:
 nearest object within +-60 deg, rounded to 0.75 m, updated 10 times a second, nothing beyond 5 m.
 Prints one line per update; logs everything to results/drive_log_<time>.csv.
 """

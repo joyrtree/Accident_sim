@@ -48,6 +48,10 @@ python3 doc2test/plot_compare.py           #    그림 2장
 
 실행하지 못했으면 발표 자료 11장의 제목을 "재실험 계획"으로 바꾼다.
 
+## 레이더 높이와 각도
+
+레이더를 어느 높이에 몇 도 들어서 달지 기하학 예측, Gazebo, 실물 세 단계로 정한다. `radar_stand/README.md`.
+
 ## 키보드로 몰면서 레이더 값 보기 (데모)
 
 선배 맵에서 사람 4명이 차 사이로 통로를 계속 건너고, 키보드로 로봇을 몰면서 레이더가 보는 거리와 정지 판단을 실시간으로 본다. 명령은 `demo/README.md`. 발표용 화면 녹화에 쓴다.
@@ -77,7 +81,7 @@ git add results && git commit -m "gazebo runs" && git push
 
 넘길 것: `preflight.sh` 출력, 첫 1건의 터미널 출력과 화면 캡처, 20건 뒤의 `results/` 폴더, Gazebo 창 아래 RTF 값, 발표용 캡처나 영상(우분투 `Ctrl+Alt+Shift+R`).
 
-Gazebo에 레이더는 없다. 가상 LiDAR(`use_lidar:=true`)에 레이더 모델(좌우 60°, 0.75 m 단위, 10 Hz)을 씌운 값을 쓴다. Gazebo도 시뮬레이션이며 실물이 아니다.
+실물 로봇에는 LiDAR가 없고 레이더(HLK-LD2410)뿐이다. Gazebo에는 레이더 센서가 없어서, 선배 로봇의 광선 센서(`use_lidar:=true`)를 거리 기하를 재는 데만 쓰고 그 값에 레이더 모델(좌우 60°, 0.75 m 단위, 10 Hz)을 씌운다. Gazebo도 시뮬레이션이며 실물이 아니다.
 
 ## 실물로 잴 것
 
