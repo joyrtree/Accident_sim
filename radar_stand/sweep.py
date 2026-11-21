@@ -48,12 +48,10 @@ GROUND_Z, MIN_HITS = 0.10, 3
 
 
 def cli():
-    for exe, pkg in (('gz', 'gz.msgs'), ('ign', 'ignition.msgs')):
-        if shutil.which(exe):
-            out = subprocess.run([exe, 'service', '-l'], capture_output=True, text=True).stdout
-            if '/world/%s/set_pose' % WORLD in out:
-                return exe, pkg
-    sys.exit('set_pose 서비스를 찾지 못했습니다. bash gazebo/sim.sh 가 켜져 있는지 확인하세요.')
+    exe, pkg = gzcli.detect()
+    if exe is None:
+        sys.exit('set_pose 서비스를 찾지 못했습니다. bash gazebo/sim.sh 가 켜져 있는지 확인하세요.')
+    return exe, pkg
 
 
 EXE, PKG = None, None

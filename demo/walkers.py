@@ -67,10 +67,17 @@ def remove_all():
 def glide():
     for i, (x, yn, ys, v, _) in enumerate(PEOPLE, 1):
         gzcli.create(GLIDER.format(n='walker_%d' % i), 'walker_%d' % i)
-    t0 = time.time()
+    import rclpy
+    rclpy.init()
+    node = gzcli.sim_node('walkers')
+    sim = gzcli.sim_clock(node)
+    while sim() <= 0:                          # wait for /clock
+        rclpy.spin_once(node, timeout_sec=0.1)
+    t0 = sim()
     print('단순 모형 %d명이 움직입니다 (걷는 동작 없음). Ctrl-C로 멈춥니다.' % len(PEOPLE))
     while True:
-        t = time.time() - t0
+        rclpy.spin_once(node, timeout_sec=0.0)
+        t = sim() - t0                          # simulation time: keeps pace with the robot when Gazebo runs slow
         for i, (x, yn, ys, v, delay) in enumerate(PEOPLE, 1):
             walk = (yn - ys) / v
             s = (t - delay) % (2 * (walk + PAUSE)) if t > delay else 0.0

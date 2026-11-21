@@ -13,6 +13,9 @@ What it shows (this is the study, live):
   CONTACT  something is closer than 0.15 m straight ahead while the robot moves: the rule was too late.
 Try 0.2 m/s and 0.6 m/s past the people: at low speed they come from the side, outside the beam.
 
+All timing uses simulation time, so it stays correct when Gazebo runs slower than real time (club PC: 0.4-0.5x).
+With `bash gazebo/radar_view.sh` open in another terminal, RViz shows the beam and what the radar reports.
+
 If the robot does not react to /cmd_vel within 2 s (drive plugin missing on this Gazebo version), the script
 moves the robot model directly with set_pose instead ("[direct]"). Log: results/drive_log_<time>.csv
 """
@@ -62,17 +65,62 @@ def read_keys(fd):
     return out
 
 
+def radar_viz(node):
+    """Publisher for gazebo/radar_view.sh (RViz): scan points inside the beam, beam outline, reported range.
+    Returns None when visualization_msgs is not available."""
+    try:
+        from geometry_msgs.msg import Point
+        from visualization_msgs.msg import Marker
+    except Exception:
+        return None
+    scan_pub = node.create_publisher(LaserScan, '/aeb/radar_scan', 10)
+    fov_pub = node.create_publisher(Marker, '/aeb/radar_fov', 10)
+
+    def publish(msg, half_fov, max_range, sensed):
+        cut = LaserScan(header=msg.header, angle_min=msg.angle_min, angle_max=msg.angle_max,
+                        angle_increment=msg.angle_increment, time_increment=msg.time_increment,
+                        scan_time=msg.scan_time, range_min=msg.range_min, range_max=msg.range_max)
+        cut.ranges = [r if abs(math.atan2(math.sin(a), math.cos(a))) <= half_fov and r <= max_range else float('inf')
+                      for r, a in ((r, msg.angle_min + i * msg.angle_increment) for i, r in enumerate(msg.ranges))]
+        scan_pub.publish(cut)
+        for mid, rng, rgb in ((0, max_range, (0.2, 0.9, 0.2)), (1, sensed, (1.0, 0.15, 0.1))):
+            m = Marker(type=Marker.LINE_STRIP, id=mid, ns='radar')
+            m.header.frame_id = msg.header.frame_id
+            m.header.stamp = node.get_clock().now().to_msg()
+            m.scale.x = 0.03
+            m.color.r, m.color.g, m.color.b, m.color.a = (*rgb, 1.0)
+            m.pose.orientation.w = 1.0
+            if math.isfinite(rng):
+                pts = [(rng * math.cos(a), rng * math.sin(a))
+                       for a in (-half_fov + k * 2 * half_fov / 30 for k in range(31))]
+                if mid == 0:
+                    pts = [(0.0, 0.0)] + pts + [(0.0, 0.0)]
+                m.points = [Point(x=x, y=y, z=0.0) for x, y in pts]
+            else:
+                m.action = Marker.DELETE
+            fov_pub.publish(m)
+    return publish
+
+
 def yaw_of(q):
     return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
 
 
 def main(max_seconds=None):
     rclpy.init()
-    node = rclpy.create_node('drive_demo')
+    node = gzcli.sim_node('drive_demo')
+    sim = gzcli.sim_clock(node)
+
+    def clock():                                  # simulation time once /clock arrives, wall time before that
+        t = sim()
+        return t if t > 0 else time.time()
+
+    viz = radar_viz(node)
     pub = node.create_publisher(Twist, '/cmd_vel', 10)
-    st = {'beam': None, 'front': None, 'odom': None}
+    st = {'beam': None, 'front': None, 'odom': None, 'scan': None}
 
     def on_scan(m):
+        st['scan'] = m
         st['beam'] = cone_distance(m.ranges, m.angle_min, m.angle_increment, HALF_FOV, m.range_min, m.range_max)
         st['front'] = front_distance(m.ranges, m.angle_min, m.angle_increment, HALF_WIDTH, FRONT_OFFSET,
                                      m.range_min, m.range_max)
@@ -101,7 +149,7 @@ def main(max_seconds=None):
     tty.setcbreak(fd)
     print('이 창을 클릭하고:  w/s 속도   a/d 회전   space 정지   b 제동규칙 켜기/끄기   q 종료   (화살표 키도 됨)')
     print('ROS_DOMAIN_ID=%s' % os.environ.get('ROS_DOMAIN_ID', '0'))
-    t0 = last = time.time()
+    t0 = last = clock()
     try:
         while rclpy.ok():
             rclpy.spin_once(node, timeout_sec=0.0)
@@ -113,8 +161,9 @@ def main(max_seconds=None):
                 elif k == ' ': v = w = 0.0
                 elif k == 'b': aeb_on = not aeb_on
                 elif k == 'q': raise KeyboardInterrupt
-            now = time.time()
-            dt, last = now - last, now
+            wall = time.time()
+            now = clock()
+            dt, last = max(0.0, min(now - last, 0.5)), now      # simulation seconds since the last pass
             t = now - t0
             od = st['odom']
             speed = v if kinematic else (od[3] if od else 0.0)
@@ -177,7 +226,9 @@ def main(max_seconds=None):
                           '' if math.isinf(c) else '%.2f' % c, int(aeb_on), int(aeb_stop), int(contact)])
             if max_seconds is not None and t > max_seconds:
                 break
-            time.sleep(max(0.0, 0.1 - (time.time() - now)))
+            if viz and st['scan'] is not None:
+                viz(st['scan'], HALF_FOV, radar.max_range, r)
+            time.sleep(max(0.0, 0.1 - (time.time() - wall)))
     except KeyboardInterrupt:
         pass
     finally:

@@ -20,7 +20,9 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
+from geometry_msgs.msg import Point
 from sensor_msgs.msg import LaserScan
+from visualization_msgs.msg import Marker
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from aeb_core import (STOPPED, AebController, RadarModel, cone_distance,  # noqa: E402
@@ -67,6 +69,10 @@ class AebNode(Node):
         self.result = 'timeout'
         self.pub = self.create_publisher(Twist, cmd_topic, 10)
         self.create_subscription(LaserScan, scan_topic, self.on_scan, qos_profile_sensor_data)
+        # for RViz (gazebo/radar_view.sh): the LiDAR points the radar beam covers, and the beam outline
+        self.scan_pub = self.create_publisher(LaserScan, '/aeb/radar_scan', 10)
+        self.fov_pub = self.create_publisher(Marker, '/aeb/radar_fov', 10)
+        self.scan_frame = None
         self.create_subscription(Odometry, odom_topic, self.on_odom, qos_profile_sensor_data)
 
         os.makedirs(self.out_dir, exist_ok=True)
@@ -85,6 +91,35 @@ class AebNode(Node):
                                   self.front_offset, msg.range_min, msg.range_max)
         self.beam = cone_distance(msg.ranges, msg.angle_min, msg.angle_increment, self.radar_half_fov,
                                   msg.range_min, msg.range_max)
+        self.scan_frame = msg.header.frame_id
+        cut = LaserScan(header=msg.header, angle_min=msg.angle_min, angle_max=msg.angle_max,
+                        angle_increment=msg.angle_increment, time_increment=msg.time_increment,
+                        scan_time=msg.scan_time, range_min=msg.range_min, range_max=msg.range_max)
+        cut.ranges = [r if abs(math.atan2(math.sin(a), math.cos(a))) <= self.radar_half_fov and r <= self.radar.max_range
+                      else float('inf')
+                      for r, a in ((r, msg.angle_min + i * msg.angle_increment) for i, r in enumerate(msg.ranges))]
+        self.scan_pub.publish(cut)
+
+    def publish_fov(self, sensed):
+        """Beam outline (+-half_fov out to radar_max) in green, and the range the radar reports in red."""
+        if self.scan_frame is None:
+            return
+        for mid, r, rgb in ((0, self.radar.max_range, (0.2, 0.9, 0.2)), (1, sensed, (1.0, 0.15, 0.1))):
+            m = Marker(type=Marker.LINE_STRIP, id=mid, ns='radar')
+            m.header.frame_id = self.scan_frame
+            m.header.stamp = self.get_clock().now().to_msg()
+            m.scale.x = 0.03
+            m.color.r, m.color.g, m.color.b, m.color.a = (*rgb, 1.0)
+            m.pose.orientation.w = 1.0
+            if math.isfinite(r):
+                arc = [-self.radar_half_fov + k * 2 * self.radar_half_fov / 30 for k in range(31)]
+                pts = [(r * math.cos(a), r * math.sin(a)) for a in arc]
+                if mid == 0:
+                    pts = [(0.0, 0.0)] + pts + [(0.0, 0.0)]
+                m.points = [Point(x=x, y=y, z=0.0) for x, y in pts]
+            else:
+                m.action = Marker.DELETE
+            self.fov_pub.publish(m)
 
     def on_odom(self, msg):
         self.speed = msg.twist.twist.linear.x
@@ -101,6 +136,7 @@ class AebNode(Node):
         t -= self.t0
         sensed = self.radar.update(t, self.beam) if self.sensor == 'radar' else self.gap
         v_cmd = self.ctrl.step(t, self.dt, sensed, self.speed)
+        self.publish_fov(sensed)
         self.min_true_gap = min(getattr(self, 'min_true_gap', float('inf')), self.gap)
         msg = Twist()
         msg.linear.x = float(v_cmd)

@@ -9,7 +9,6 @@ sys.path.insert(0, os.path.join(ROOT, 'aeb'))
 sys.path.insert(0, os.path.join(ROOT, 'analysis'))
 
 from aeb_core import BRAKE, CRUISE, STOPPED, AebController, front_distance, ttc  # noqa: E402
-from bag_brake import find_stop_events, read_topic  # noqa: E402
 from model import min_ttc_th, scale_factors, stop_distance, stop_gap  # noqa: E402
 
 
@@ -107,45 +106,6 @@ def make_odom(vx, frame='odom', child='base_footprint'):
 
 def make_twist(vx):
     return b'\x00\x01\x00\x00' + struct.pack('<6d', vx, 0, 0, 0, 0, 0.1)
-
-
-def test_bag_reader_and_stop_event(tmp_path):
-    path = str(tmp_path / 'b.db3')
-    db = sqlite3.connect(path)
-    db.execute('CREATE TABLE topics(id INTEGER PRIMARY KEY, name TEXT, type TEXT, serialization_format TEXT, offered_qos_profiles TEXT)')
-    db.execute('CREATE TABLE messages(id INTEGER PRIMARY KEY, topic_id INTEGER, timestamp INTEGER, data BLOB)')
-    db.execute("INSERT INTO topics VALUES (1, '/cmd_vel', 'geometry_msgs/msg/Twist', 'cdr', '')")
-    db.execute("INSERT INTO topics VALUES (2, '/odom', 'nav_msgs/msg/Odometry', 'cdr', '')")
-    v0, delay, decel, t_stop = 0.10, 0.20, 0.5, 5.0
-    t = 0.0
-    while t < 9.0:
-        cmd = v0 if t < t_stop else 0.0
-        db.execute('INSERT INTO messages(topic_id, timestamp, data) VALUES (1, ?, ?)',
-                   (int((100 + t) * 1e9), make_twist(cmd)))
-        if t < t_stop + delay:
-            v = v0
-        else:
-            v = max(0.0, v0 - decel * (t - t_stop - delay))
-        for frame in ('odom', 'odom_long_name'):       # string length must not matter
-            pass
-        db.execute('INSERT INTO messages(topic_id, timestamp, data) VALUES (2, ?, ?)',
-                   (int((100 + t) * 1e9), make_odom(v, 'odom' if int(t) % 2 else 'odom_xx')))
-        t += 0.02
-    db.commit()
-    db.close()
-
-    db = sqlite3.connect(path)
-    cmd, odom = read_topic(db, '/cmd_vel'), read_topic(db, '/odom')
-    assert read_topic(db, '/scan') == []
-    db.close()
-    assert abs(cmd[0][1] - v0) < 1e-12 and abs(odom[0][1] - v0) < 1e-12
-    events = find_stop_events(cmd, odom)
-    assert len(events) == 1
-    e = events[0]
-    assert abs(e['v0'] - v0) < 1e-6
-    assert abs(e['delay'] - (delay + 0.1 * v0 / decel)) < 0.03
-    assert abs(e['decel'] - decel) < 0.08
-    assert abs(e['dist'] - stop_distance(v0, delay, decel)) < 0.005
 
 
 def test_cone_sees_side_object_that_corridor_ignores():

@@ -15,7 +15,7 @@ as a Fuel person mesh. It is teleported about 10 times a second with the world's
 glides rather than walks. The result (closest approach, front or side, vehicle speed at that moment)
 is appended to results/gz_dart_runs.csv.
 
-NOT YET RUN ON A REAL GAZEBO SETUP. Watch the first run by eye before trusting the CSV.
+Ran end to end on the club PC (Gazebo Fortress) for case 1, design A.
 """
 import argparse
 import csv
@@ -109,7 +109,9 @@ def main():
     time.sleep(1.0)
     set_pose(a.name, CROSS_X, PED_Y0, 0.02)      # a pedestrian left over from the previous run goes back to its start
     rclpy.init()
-    node = rclpy.create_node('dart_out_gz')
+    # sim time: the pedestrian keeps its speed relative to the robot when the real-time factor is below 1 (club PC: 0.4-0.5)
+    node = gzcli.sim_node('dart_out_gz')
+    now = gzcli.sim_clock(node)
     pos = {}
 
     def on_odom(m):
@@ -119,15 +121,15 @@ def main():
     print('waiting for the %s front to come within %.2f m of x=%.1f ...' % (a.vehicle, a.d_start, CROSS_X))
     while rclpy.ok():
         rclpy.spin_once(node, timeout_sec=0.05)
-        if 'x' in pos and CROSS_X - (pos['x'] + veh['front']) <= a.d_start:
+        if 'x' in pos and now() > 0 and CROSS_X - (pos['x'] + veh['front']) <= a.d_start:
             break
-    t0, y = time.time(), PED_Y0
+    t0, y = now(), PED_Y0
     best = {'sep': float('inf'), 'face': '', 'v': 0.0}
     print('pedestrian starts')
     while rclpy.ok() and y > AISLE_Y - 3.0:
-        y = PED_Y0 - a.ped_speed * (time.time() - t0)     # wall clock: assumes real-time factor ~1
-        set_pose(a.name, CROSS_X, y, 0.02)
         rclpy.spin_once(node, timeout_sec=0.0)
+        y = PED_Y0 - a.ped_speed * (now() - t0)           # sim time
+        set_pose(a.name, CROSS_X, y, 0.02)
         sep, face = separation(veh, pos['x'], pos.get('y', AISLE_Y), CROSS_X, y)
         if sep < best['sep']:
             best = {'sep': sep, 'face': face, 'v': abs(pos.get('v', 0.0))}

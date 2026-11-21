@@ -12,7 +12,8 @@ def detect(world=WORLD):
     global _cached
     if _cached:
         return _cached
-    for exe, pkg in (('gz', 'gz.msgs'), ('ign', 'ignition.msgs')):
+    # ign first: on a Fortress PC /usr/bin/gz is Gazebo Classic's tool and has no `service` (found on the club PC)
+    for exe, pkg in (('ign', 'ignition.msgs'), ('gz', 'gz.msgs')):
         if shutil.which(exe):
             try:
                 out = subprocess.run([exe, 'service', '-l'], capture_output=True, text=True, timeout=10).stdout
@@ -81,3 +82,16 @@ def create(sdf, name, world=WORLD):
 
 def remove(name, kind='MODEL', world=WORLD):
     return _call('remove', 'Entity', 'name: "%s" type: %s' % (name, kind), timeout=2000)
+
+
+def sim_clock(node):
+    """Function returning simulation time [s] for a node created with use_sim_time (0.0 until /clock arrives)."""
+    return lambda: node.get_clock().now().nanoseconds * 1e-9
+
+
+def sim_node(name):
+    """ROS node on simulation time. The club PC runs at a real-time factor of 0.4-0.5, so anything that must keep
+    pace with the robot or the people (who move on sim time) has to use this clock, not the wall clock."""
+    import rclpy
+    import rclpy.parameter
+    return rclpy.create_node(name, parameter_overrides=[rclpy.parameter.Parameter('use_sim_time', value=True)])

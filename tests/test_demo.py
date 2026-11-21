@@ -33,12 +33,17 @@ class _Node:
     def create_subscription(self, typ, topic, cb, q):
         self.subs[topic] = cb
 
+    def get_clock(self):                      # stands in for simulation time
+        return _NS(now=lambda: _NS(nanoseconds=int(time.time() * 1e9), to_msg=lambda: None))
+
 
 def _fake_ros(node):
     ros = types.ModuleType('rclpy')
-    ros.init, ros.ok, ros.create_node = (lambda: None), (lambda: True), (lambda name: node)
+    ros.init, ros.ok = (lambda: None), (lambda: True)
+    ros.create_node = lambda name, parameter_overrides=None: node
+    ros.parameter = _NS(Parameter=lambda name, value=None: (name, value))
     ros.spin_once = lambda n, timeout_sec=0.0: None
-    mods = {'rclpy': ros, 'rclpy.qos': _NS(qos_profile_sensor_data=None),
+    mods = {'rclpy': ros, 'rclpy.parameter': ros.parameter, 'rclpy.qos': _NS(qos_profile_sensor_data=None),
             'geometry_msgs': _NS(), 'geometry_msgs.msg': _NS(Twist=_Twist),
             'nav_msgs': _NS(), 'nav_msgs.msg': _NS(Odometry=object),
             'sensor_msgs': _NS(), 'sensor_msgs.msg': _NS(LaserScan=object)}
@@ -49,7 +54,7 @@ def _scan(dist_ahead):
     n = 121
     ranges = [float('inf')] * n
     ranges[n // 2] = dist_ahead
-    return _NS(ranges=ranges, angle_min=-math.pi / 3, angle_increment=(2 * math.pi / 3) / (n - 1), range_min=0.05, range_max=10.0)
+    return _NS(header=_NS(frame_id='scan'), time_increment=0.0, scan_time=0.1, angle_max=math.pi / 3, ranges=ranges, angle_min=-math.pi / 3, angle_increment=(2 * math.pi / 3) / (n - 1), range_min=0.05, range_max=10.0)
 
 
 def test_key_parser_accepts_capitals_arrows_and_korean_layout():
