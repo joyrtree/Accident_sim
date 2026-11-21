@@ -30,6 +30,9 @@ import rclpy
 from nav_msgs.msg import Odometry
 from rclpy.qos import qos_profile_sensor_data
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gzcli  # noqa: E402
+
 WORLD = 'paldal_parking_night'
 CROSS_X, PED_Y0, AISLE_Y = -27.0, 52.4, 50.2      # gap between two parked cars; same numbers as sim2d/dart_out.py
 HEIGHT, PED_RADIUS = 1.7, 0.25
@@ -55,10 +58,7 @@ def ground(x, y):
 
 
 def set_pose(name, x, y, z_offset):
-    req = 'name: "%s" position {x: %f y: %f z: %f}' % (name, x, y, ground(x, y) + z_offset)
-    subprocess.run(['gz', 'service', '-s', '/world/%s/set_pose' % WORLD, '--reqtype', 'gz.msgs.Pose',
-                    '--reptype', 'gz.msgs.Boolean', '--timeout', '1000', '--req', req],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    gzcli.set_pose(name, x, y, ground(x, y) + z_offset)
 
 
 SIMPLE_PERSON = (

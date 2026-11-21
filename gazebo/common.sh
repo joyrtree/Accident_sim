@@ -24,14 +24,12 @@ REPO="$_here"
 WORLD=paldal_parking_night                      # <world name> in every paldal_parking_night*.sdf
 SPAWN_X=-34.3; SPAWN_Y=50.2                     # team spawn point: centre of the middle east-west aisle
 
-gz_set_pose() {   # name x y z yaw
-  python3 - "$@" <<'PY'
-import math, subprocess, sys
-name, x, y, z, yaw = sys.argv[1], *map(float, sys.argv[2:6])
-req = ('name: "%s" position {x: %f y: %f z: %f} orientation {x: 0 y: 0 z: %f w: %f}'
-       % (name, x, y, z, math.sin(yaw / 2), math.cos(yaw / 2)))
-subprocess.run(['gz', 'service', '-s', '/world/paldal_parking_night/set_pose', '--reqtype', 'gz.msgs.Pose',
-                '--reptype', 'gz.msgs.Boolean', '--timeout', '3000', '--req', req], check=False)
+gz_set_pose() {   # name x y z yaw   (gz on Harmonic, ign on Fortress)
+  python3 - "$REPO" "$@" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1] + '/gazebo')
+import gzcli
+gzcli.set_pose(sys.argv[2], *map(float, sys.argv[3:6]), yaw=float(sys.argv[6]))
 PY
 }
 
