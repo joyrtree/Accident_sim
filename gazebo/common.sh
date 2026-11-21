@@ -1,4 +1,10 @@
 # Shared settings for the Gazebo runs. Source this file; do not execute it.
+# 아나콘다 파이썬이 ROS 빌드·실행을 가로채지 않게 PATH 에서 뺀다 (ROS Humble 은 /usr/bin/python3 기준)
+if [ -n "$CONDA_PREFIX" ] || echo "$PATH" | grep -qi conda; then
+  PATH="$(echo "$PATH" | tr ':' '\n' | grep -vi conda | paste -sd ':' -)"; export PATH
+  unset CONDA_PREFIX CONDA_DEFAULT_ENV CONDA_PYTHON_EXE CONDA_SHLVL PYTHONHOME
+  hash -r
+fi
 # S1_ROOT must point at the team repo's autonomous_driving_simulation folder.
 _here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ -z "$S1_ROOT" ]; then                      # setup.sh 가 받은 곳을 먼저 찾고, 없으면 예전 위치
