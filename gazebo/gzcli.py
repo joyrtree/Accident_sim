@@ -62,3 +62,22 @@ def ground(x, y):
             print('지형 모델을 못 읽어 통로 평균 높이(-0.5 m)를 씁니다: %s' % e)
             _terrain = lambda x, y: -0.5
     return _terrain(x, y)
+
+
+def _call(service, reqtype, req, timeout=5000, world=WORLD):
+    exe, pkg = detect(world)
+    if exe is None:
+        raise RuntimeError('Gazebo 서비스를 찾지 못했습니다. bash gazebo/sim.sh 가 켜져 있는지 확인하세요.')
+    r = subprocess.run([exe, 'service', '-s', '/world/%s/%s' % (world, service), '--reqtype', '%s.%s' % (pkg, reqtype),
+                        '--reptype', pkg + '.Boolean', '--timeout', str(timeout), '--req', req],
+                       capture_output=True, text=True)
+    return 'true' in r.stdout.lower()
+
+
+def create(sdf, name, world=WORLD):
+    """Spawn a model or actor from an SDF string (use single quotes inside the SDF). True if Gazebo accepted it."""
+    return _call('create', 'EntityFactory', 'sdf: "%s" name: "%s" allow_renaming: false' % (sdf.replace('"', "'"), name))
+
+
+def remove(name, kind='MODEL', world=WORLD):
+    return _call('remove', 'Entity', 'name: "%s" type: %s' % (name, kind), timeout=2000)

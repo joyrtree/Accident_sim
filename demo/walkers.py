@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Pedestrians that keep crossing the aisle between parked cars, for driving around by keyboard.
+"""People who keep crossing the aisle between parked cars.
 
-  python3 demo/walkers.py              # 4 people, Ctrl-C to stop (they stay where they are)
+  python3 demo/walkers.py            # animated walking people (Gazebo actors); returns once they are spawned
+  python3 demo/walkers.py --glide    # fallback: simple figures moved by this script (keeps running, Ctrl-C to stop)
+  python3 demo/walkers.py --remove   # take the people out again
 
-Each person walks from the north row of parked cars across the aisle to the south side and back,
-at a speed taken from the source cards (0.7 to 2.2 m/s), with a short pause at each end.
-They are moved about 10 times a second with the world's set_pose service, so they glide.
-Works with Gazebo Harmonic (`gz`) and falls back to Fortress (`ign`).
+Default mode spawns Gazebo actors: a skinned human mesh with a walking animation that follows a looping
+trajectory (out of the gap between parked cars, across the aisle, turn, back). The mesh is downloaded once
+from Gazebo Fuel (Mingfei/actor, walk.dae), so the PC needs internet the first time; it can take up to a minute
+before the people appear. Actors have no collision body: the robot's ray sensor sees them (it renders the
+scene), but the robot can drive through them. Speeds come from the source cards (0.7 to 2.2 m/s).
 """
+import math
 import os
 import subprocess
 import sys
@@ -16,56 +20,88 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gazebo'))
 import gzcli  # noqa: E402
 
-WORLD = 'paldal_parking_night'
-#        name      x      y_north  y_south  speed  start delay
-PEOPLE = [('walker_1', -27.0, 53.0, 47.5, 1.39, 0.0),
-          ('walker_2', -33.0, 53.0, 47.5, 1.00, 2.0),
-          ('walker_3', -42.0, 53.0, 47.5, 0.70, 4.0),
-          ('walker_4', -51.0, 53.0, 47.5, 2.22, 1.0)]
-PAUSE = 2.0
+WORLD = gzcli.WORLD
+#          x     y_north y_south speed  start delay [s]
+PEOPLE = [(-27.0, 53.0, 47.5, 1.39, 0.0),
+          (-33.0, 53.0, 47.5, 1.00, 2.0),
+          (-42.0, 53.0, 47.5, 0.70, 4.0),
+          (-51.0, 53.0, 47.5, 2.22, 1.0)]
+PAUSE = 1.5
+WALK_DAE = 'https://fuel.gazebosim.org/1.0/Mingfei/models/actor/tip/files/meshes/walk.dae'
+HIP = 1.0                                   # the skin's origin is at hip height
 
-PERSON = ("<sdf version='1.9'><model name='{n}'><static>false</static><link name='l'><gravity>false</gravity>"
+
+def actor_sdf(name, x, yn, ys, v, delay):
+    walk = (yn - ys) / v
+    zn, zs = gzcli.ground(x, yn) + HIP, gzcli.ground(x, ys) + HIP
+    S, N = -math.pi / 2, math.pi / 2        # facing south / north
+    pts = [(0.0, yn, zn, S), (walk, ys, zs, S), (walk + PAUSE, ys, zs, N),
+           (2 * walk + PAUSE, yn, zn, N), (2 * walk + 2 * PAUSE, yn, zn, N + math.pi)]
+    wps = ''.join("<waypoint><time>%.2f</time><pose>%.2f %.2f %.3f 0 0 %.4f</pose></waypoint>" % (t, x, y, z, yaw)
+                  for t, y, z, yaw in pts)
+    return ("<sdf version='1.9'><actor name='%s'>"
+            "<skin><filename>%s</filename><scale>1.0</scale></skin>"
+            "<animation name='walk'><filename>%s</filename><interpolate_x>true</interpolate_x></animation>"
+            "<script><loop>true</loop><delay_start>%.1f</delay_start><auto_start>true</auto_start>"
+            "<trajectory id='0' type='walk' tension='0.6'>%s</trajectory></script>"
+            "</actor></sdf>" % (name, WALK_DAE, WALK_DAE, delay, wps))
+
+
+GLIDER = ("<sdf version='1.9'><model name='{n}'><link name='l'><gravity>false</gravity>"
           "<collision name='c'><pose>0 0 0.75 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>1.5</length></cylinder></geometry></collision>"
           "<visual name='legs'><pose>0 0 0.42 0 0 0</pose><geometry><cylinder><radius>0.17</radius><length>0.84</length></cylinder></geometry>"
           "<material><ambient>0.12 0.14 0.3 1</ambient><diffuse>0.12 0.14 0.3 1</diffuse></material></visual>"
           "<visual name='torso'><pose>0 0 1.14 0 0 0</pose><geometry><cylinder><radius>0.22</radius><length>0.6</length></cylinder></geometry>"
-          "<material><ambient>0.85 0.2 0.15 1</ambient><diffuse>0.85 0.2 0.15 1</diffuse><emissive>0.25 0.05 0.04 1</emissive></material></visual>"
+          "<material><ambient>0.85 0.2 0.15 1</ambient><diffuse>0.85 0.2 0.15 1</diffuse></material></visual>"
           "<visual name='head'><pose>0 0 1.58 0 0 0</pose><geometry><sphere><radius>0.12</radius></sphere></geometry>"
           "<material><ambient>0.9 0.72 0.6 1</ambient><diffuse>0.9 0.72 0.6 1</diffuse></material></visual>"
           "</link></model></sdf>")
 
 
-def main():
-    exe, pkg = gzcli.detect()
-    if exe is None:
-        sys.exit('set_pose 서비스를 찾지 못했습니다. bash gazebo/sim.sh 가 켜져 있는지 확인하세요.')
-    print('using %s service' % exe)
-    for n, x, yn, ys, v, _ in PEOPLE:
-        subprocess.run(['ros2', 'run', 'ros_gz_sim', 'create', '-world', WORLD, '-name', n,
-                        '-string', PERSON.format(n=n), '-x', str(x), '-y', str(yn), '-z', str(gzcli.ground(x, yn) + 0.02)],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+def remove_all():
+    for i in range(1, len(PEOPLE) + 1):
+        gzcli.remove('walker_%d' % i, 'MODEL')
+        gzcli.remove('actor_%d' % i, 'ACTOR')
+
+
+def glide():
+    for i, (x, yn, ys, v, _) in enumerate(PEOPLE, 1):
+        gzcli.create(GLIDER.format(n='walker_%d' % i), 'walker_%d' % i)
     t0 = time.time()
-    print('사람 %d명이 걷기 시작합니다. Ctrl-C로 멈춥니다.' % len(PEOPLE))
+    print('단순 모형 %d명이 움직입니다 (걷는 동작 없음). Ctrl-C로 멈춥니다.' % len(PEOPLE))
     while True:
         t = time.time() - t0
-        for n, x, yn, ys, v, delay in PEOPLE:
+        for i, (x, yn, ys, v, delay) in enumerate(PEOPLE, 1):
             walk = (yn - ys) / v
-            cycle = 2 * (walk + PAUSE)
-            s = (t - delay) % cycle if t > delay else 0.0
-            if s < walk:
-                y = yn - v * s
-            elif s < walk + PAUSE:
-                y = ys
-            elif s < 2 * walk + PAUSE:
-                y = ys + v * (s - walk - PAUSE)
-            else:
-                y = yn
-            gzcli.set_pose(n, x, y, gzcli.ground(x, y) + 0.02, wait=False)
+            s = (t - delay) % (2 * (walk + PAUSE)) if t > delay else 0.0
+            y = (yn - v * s if s < walk else ys if s < walk + PAUSE
+                 else ys + v * (s - walk - PAUSE) if s < 2 * walk + PAUSE else yn)
+            gzcli.set_pose('walker_%d' % i, x, y, gzcli.ground(x, y) + 0.02, wait=False)
         time.sleep(0.1)
 
 
+def main():
+    if gzcli.detect()[0] is None:
+        sys.exit('Gazebo를 찾지 못했습니다. 다른 터미널에서 bash gazebo/sim.sh 를 먼저 켜세요.')
+    if '--remove' in sys.argv:
+        remove_all()
+        return
+    if '--glide' in sys.argv:
+        try:
+            glide()
+        except KeyboardInterrupt:
+            pass
+        return
+    remove_all()                              # leftovers from an earlier run
+    time.sleep(0.5)
+    ok = 0
+    for i, (x, yn, ys, v, delay) in enumerate(PEOPLE, 1):
+        ok += gzcli.create(actor_sdf('actor_%d' % i, x, yn, ys, v, delay), 'actor_%d' % i)
+    if ok == 0:
+        sys.exit('걷는 사람(actor)을 만들지 못했습니다. python3 demo/walkers.py --glide 로 단순 모형을 쓰세요.')
+    print('걷는 사람 %d명을 넣었습니다. 처음에는 사람 모델을 내려받느라 1분쯤 걸릴 수 있습니다.' % ok)
+    print('사람이 안 보이면: python3 demo/walkers.py --remove 후 python3 demo/walkers.py --glide')
+
+
 if __name__ == '__main__':
-    try:
-        main()
-    except KeyboardInterrupt:
-        print('멈춤')
+    main()
