@@ -21,12 +21,14 @@ import argparse
 import csv
 import math
 import os
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 import rclpy
+import rclpy.parameter
 from nav_msgs.msg import Odometry
 from rclpy.qos import qos_profile_sensor_data
 
@@ -37,6 +39,9 @@ HEIGHT, PED_RADIUS = 1.7, 0.25
 VEHICLES = {'robot': dict(rear=0.20, front=0.10, half_w=0.10, odom='/ground_truth/odom'),
             'car': dict(rear=2.20, front=2.20, half_w=0.90, odom='/model/aeb_car/odometry')}
 REPO = Path(__file__).resolve().parent.parent
+# Fortress (ign gazebo 6): ign + ignition.msgs.  Garden and later: gz + gz.msgs.  common.sh sets both.
+GZ_CLI = os.environ.get('GZ_CLI') or ('ign' if shutil.which('ign') else 'gz')
+GZ_MSGS = os.environ.get('GZ_MSGS') or ('ignition.msgs' if GZ_CLI == 'ign' else 'gz.msgs')
 
 try:
     scene = Path(os.environ['S1_ROOT']) / 'scene'
@@ -56,8 +61,8 @@ def ground(x, y):
 
 def set_pose(name, x, y, z_offset):
     req = 'name: "%s" position {x: %f y: %f z: %f}' % (name, x, y, ground(x, y) + z_offset)
-    subprocess.run(['gz', 'service', '-s', '/world/%s/set_pose' % WORLD, '--reqtype', 'gz.msgs.Pose',
-                    '--reptype', 'gz.msgs.Boolean', '--timeout', '1000', '--req', req],
+    subprocess.run([GZ_CLI, 'service', '-s', '/world/%s/set_pose' % WORLD, '--reqtype', GZ_MSGS + '.Pose',
+                    '--reptype', GZ_MSGS + '.Boolean', '--timeout', '1000', '--req', req],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
@@ -109,7 +114,9 @@ def main():
     time.sleep(1.0)
     set_pose(a.name, CROSS_X, PED_Y0, 0.02)      # a pedestrian left over from the previous run goes back to its start
     rclpy.init()
-    node = rclpy.create_node('dart_out_gz')
+    # sim time (/clock): the pedestrian keeps its speed relative to the robot even when the real-time factor is below 1
+    node = rclpy.create_node('dart_out_gz', parameter_overrides=[rclpy.parameter.Parameter('use_sim_time', value=True)])
+    now = lambda: node.get_clock().now().nanoseconds * 1e-9
     pos = {}
 
     def on_odom(m):
@@ -119,15 +126,15 @@ def main():
     print('waiting for the %s front to come within %.2f m of x=%.1f ...' % (a.vehicle, a.d_start, CROSS_X))
     while rclpy.ok():
         rclpy.spin_once(node, timeout_sec=0.05)
-        if 'x' in pos and CROSS_X - (pos['x'] + veh['front']) <= a.d_start:
+        if 'x' in pos and now() > 0 and CROSS_X - (pos['x'] + veh['front']) <= a.d_start:
             break
-    t0, y = time.time(), PED_Y0
+    t0, y = now(), PED_Y0
     best = {'sep': float('inf'), 'face': '', 'v': 0.0}
     print('pedestrian starts')
     while rclpy.ok() and y > AISLE_Y - 3.0:
-        y = PED_Y0 - a.ped_speed * (time.time() - t0)     # wall clock: assumes real-time factor ~1
-        set_pose(a.name, CROSS_X, y, 0.02)
         rclpy.spin_once(node, timeout_sec=0.0)
+        y = PED_Y0 - a.ped_speed * (now() - t0)           # sim time
+        set_pose(a.name, CROSS_X, y, 0.02)
         sep, face = separation(veh, pos['x'], pos.get('y', AISLE_Y), CROSS_X, y)
         if sep < best['sep']:
             best = {'sep': sep, 'face': face, 'v': abs(pos.get('v', 0.0))}

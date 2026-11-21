@@ -20,18 +20,23 @@ if [ ! -f "$S1_ROOT/patrol_ws/env.sh" ]; then
 fi
 source "$S1_ROOT/patrol_ws/env.sh"            # ROS_DOMAIN_ID=42, GZ_PARTITION=patrol_sim, ROS + workspace
 export S1_ROOT
+# Gazebo Fortress(ign gazebo 6)는 ign 명령과 ignition.msgs, Garden 이후는 gz 명령과 gz.msgs 를 쓴다.
+# Fortress PC 의 /usr/bin/gz 는 Gazebo Classic 것이라 gz service/topic 이 없다. ign 이 있으면 ign 을 쓴다.
+if command -v ign >/dev/null 2>&1; then GZ_CLI=ign; GZ_MSGS=ignition.msgs; else GZ_CLI=gz; GZ_MSGS=gz.msgs; fi
+export GZ_CLI GZ_MSGS
 REPO="$_here"
 WORLD=paldal_parking_night                      # <world name> in every paldal_parking_night*.sdf
 SPAWN_X=-34.3; SPAWN_Y=50.2                     # team spawn point: centre of the middle east-west aisle
 
 gz_set_pose() {   # name x y z yaw
   python3 - "$@" <<'PY'
-import math, subprocess, sys
+import math, os, subprocess, sys
 name, x, y, z, yaw = sys.argv[1], *map(float, sys.argv[2:6])
 req = ('name: "%s" position {x: %f y: %f z: %f} orientation {x: 0 y: 0 z: %f w: %f}'
        % (name, x, y, z, math.sin(yaw / 2), math.cos(yaw / 2)))
-subprocess.run(['gz', 'service', '-s', '/world/paldal_parking_night/set_pose', '--reqtype', 'gz.msgs.Pose',
-                '--reptype', 'gz.msgs.Boolean', '--timeout', '3000', '--req', req], check=False)
+cli, msgs = os.environ['GZ_CLI'], os.environ['GZ_MSGS']
+subprocess.run([cli, 'service', '-s', '/world/paldal_parking_night/set_pose', '--reqtype', msgs + '.Pose',
+                '--reptype', msgs + '.Boolean', '--timeout', '3000', '--req', req], check=False)
 PY
 }
 
