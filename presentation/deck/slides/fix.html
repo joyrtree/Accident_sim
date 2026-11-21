@@ -1,14 +1,21 @@
 <section id="fix" data-transition="fade">
-<p class="sec">3 사전 실험 ③ 설계 수정</p>
-<h2>고치면 26개가 2개. 가정이 틀리면 다시 14개</h2>
-<div class="row" style="gap:28px">
-<img class="pic" src="/_blob/bb1a47b4fc8fa27b3a42eac4ce43f396" alt="설계 세 가지에서 정면 충돌이 난 속도 조합 수 막대 그래프" style="width:960px; height:530px; object-fit:contain; background:#FFFFFF">
-<div class="col grow" style="gap:14px">
-<div class="card" style="gap:4px; padding:20px 24px"><p class="mini">설계를 고친 효과</p><p class="big" style="font-size:88px; color:#17794A; white-space:nowrap">26 → 2개</p><p class="small">옆도 보는 센서를 더하고, 1.5 m 안이면 무조건 멈추게 했다.</p></div>
-<div class="card" style="gap:4px; padding:20px 24px; background:#F3EFFB"><p class="mini" style="color:#6B4FC0">그런데</p><p class="body" style="color:#101B2D; font-size:28px">재 보지 않은 값 두 개(감속도, 제동 지연)를 나쁘게 잡으면 <b>14개</b>로 돌아간다.</p></div>
-<div class="card" style="gap:4px; padding:20px 24px; background:#101B2D"><p class="lead" style="color:#F5F3EC; font-weight:700; font-size:32px">가상 검증은 근거 있는 입력까지만 믿을 수 있다</p></div>
+<p class="sec">3 결과 ③ 만들기 전에 바뀐 설계</p>
+<h2>출력하기 전에 설계가 세 군데 바뀌었다</h2>
+<div class="row" style="gap:24px">
+<div class="col" style="gap:8px">
+<img class="pic" src="/_blob/bb1a47b4fc8fa27b3a42eac4ce43f396" alt="설계 세 가지에서 정면 충돌이 난 속도 조합 수" style="width:760px; height:420px; object-fit:contain; background:#FFFFFF">
+<p class="caption">정면 충돌이 난 속도 조합 (35개 중). 빗금은 가정 두 개를 나쁘게 잡았을 때.</p>
+</div>
+<div class="col grow" style="gap:12px">
+<div class="card" style="gap:4px; padding:18px 22px"><p class="mini">① 센서 배치</p><p class="body" style="font-size:28px">앞만 보는 레이더 하나 → <b>옆을 보는 센서 자리를 샷시에 추가</b></p></div>
+<div class="card" style="gap:4px; padding:18px 22px"><p class="mini">② 제동 규칙</p><p class="body" style="font-size:28px">남은 시간만 봄 → <b>1.5 m 안이면 무조건 정지</b>를 추가. 충돌 조합 26개 → 2개</p></div>
+<div class="card" style="gap:4px; padding:18px 22px"><p class="mini">③ 레이더 높이와 각도</p><p class="body" style="font-size:28px">샷시에 고정하기 전에 정한다: <span style="color:#6B4FC0">[높이 n m, 위로 n°. Gazebo·실물 결과로 교체]</span></p></div>
 </div>
 </div>
-<p class="foot">측면 센서는 가정이다(실제 로봇에는 전방 레이더 하나). 옆으로 걸어 들어온 접촉은 64건에서 22건으로 줄었지만 남는다. 이 통로에서만 확인했고, 좁은 곳의 헛제동은 보지 않았다.</p>
-<aside>(20초) 그래서 설계를 고쳤습니다. 옆도 보는 센서와 최소 거리 규칙을 더하니 충돌 조합이 스물여섯 개에서 두 개로 줄었습니다. 그런데 근거 없이 가정한 값 두 개를 나쁘게 잡으면 다시 열네 개가 됩니다. 가상 검증은 근거 있는 입력까지만 믿을 수 있었습니다.</aside>
+<div class="row" style="gap:16px">
+<div class="card grow" style="gap:4px; padding:18px 24px; background:#101B2D"><p class="body" style="color:#F5F3EC; font-size:28px">출력한 뒤에 알았다면 샷시를 다시 뽑아야 했다. 한 번 출력에 <span style="color:#FF9A5C">[n]시간</span>.</p></div>
+<div class="card grow" style="gap:4px; padding:18px 24px; background:#F3EFFB"><p class="body" style="color:#101B2D; font-size:28px">단, 재 보지 않은 값 두 개가 틀리면 2개가 <b>14개</b>로 돌아간다. 시뮬레이션만으로는 끝나지 않는다.</p></div>
+</div>
+<p class="foot">측면 센서는 아직 가정이다. 재 보지 않은 값: 감속도(1.0→0.5 m/s²), 제동 지연(0.1→0.3 s). 이 통로에서만 확인했다. 상세는 부록 A6.</p>
+<aside>(30초) 그 결과, 출력하기 전에 설계가 세 군데 바뀌었습니다. 첫째, 옆을 보는 센서 자리를 샷시에 추가했습니다. 둘째, 1.5미터 안이면 무조건 멈추는 규칙을 더했고, 충돌 조합이 스물여섯 개에서 두 개로 줄었습니다. 셋째, 레이더의 높이와 각도를 고정하기 전에 정했습니다. 출력한 뒤에 알았다면 샷시를 다시 뽑아야 했습니다. 다만 한계도 봤습니다. 저희가 재 보지 않고 가정한 값 두 개가 틀리면 두 개가 다시 열네 개가 됩니다. 시뮬레이션만으로는 끝나지 않는다는 것, 이것이 박람회에 들고 간 질문입니다.</aside>
 </section>
