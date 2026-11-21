@@ -2,7 +2,7 @@
 <p class="sec">3 결과 ④ 확인</p>
 <h2>계산이 맞는지 3D 맵과 실물로 확인했다</h2>
 <div class="row" style="gap:20px">
-<div class="slot" style="width:620px; height:400px"><p class="slot-title">Gazebo 캡처 또는 영상</p><p class="slot-note">선배 맵에서 사람 모형이 차 사이로 나오고<br>로봇이 멈추거나 닿는 장면</p></div>
+<div class="slot" style="width:620px; height:400px"><p class="slot-title">Gazebo 영상 (2배속)</p><p class="slot-note">선배 맵에서 사람이 차 사이로 걸어 나오고<br>로봇이 레이더 값으로 멈추거나 닿는 장면</p></div>
 <div class="col grow" style="gap:14px">
 <div class="card" style="gap:6px; padding:22px 26px"><p class="mini">Gazebo 10건</p><p class="big" style="font-size:80px; white-space:nowrap"><span style="color:#6B4FC0">[n]</span> / 10</p><p class="small">계산의 예측과 결과가 같았던 건수. 다른 건은 [어디서, 왜]</p></div>
 <div class="row" style="gap:14px">
@@ -12,6 +12,6 @@
 </div>
 </div>
 <p class="draft">보라색은 실행한 뒤 교체. 실행하지 못한 항목은 지우고 ‘계획’이라고 쓴다</p>
-<p class="foot">Gazebo도 시뮬레이션이다. 레이더는 가상 LiDAR에 레이더 모델을 씌운 값이고, 사람은 걷는 동작이 없는 모형이다. 건별 표는 부록.</p>
+<p class="foot">Gazebo도 시뮬레이션이다. Gazebo에 레이더 센서가 없어 광선 센서로 잰 거리에 레이더 모델을 씌웠다. 동방 PC에서 걷는 사람, 레이더 표시, 제동 규칙이 함께 도는 것까지 확인했다.</p>
 <aside>(20초) [실행한 뒤 교체] 계산이 맞는지 확인했습니다. 경계 열 건을 선배가 만든 3D 맵에서 다시 돌렸고 예측과 ○건이 같았습니다. 실물로도 두 가지를 쟀습니다. 실제 레이더는 79도 방향의 사람을 ○○했고, 가정했던 감속도와 지연은 ○○였습니다.</aside>
 </section>

@@ -12,22 +12,22 @@
 3. 사진: 「写真を撮ってもよろしいですか。発表資料に使います。」
 4. 숫자를 들었을 때: 「その数字を発表で紹介してもよろしいですか。」 (그 숫자를 발표에서 소개해도 될까요?)
 
-## 연구 질문 4개 (공동 부스 2곳)
+## 핵심 질문 4개 (공동 부스 2곳)
 
 | | 담당 | 한국어 | 日本語 | English |
 |---|---|---|---|---|
-| RQ1 | 김형섭 | 생성 AI가 문서에서 뽑은 시험 조건이나 설계값을 실무에서는 무엇으로 검수하나요? 사람이 원문과 대조하는 비율은 얼마인가요? | 生成AIが文書から抽出した試験条件や設計値は、実務では何で検証していますか。人が原文と照合する割合はどのくらいですか。 | How do you verify test conditions or design values that generative AI extracted from documents? What share is checked against the source by a person? |
-| RQ2 | 조예린 | 시나리오의 범위와 시점 규칙은 무엇을 근거로 정하고, 몇 가지를 돌려야 충분하다고 판정하나요? | シナリオの範囲とタイミングの決め方は何を根拠にしていますか。何ケース実行すれば十分だと判定しますか。 | What do you base scenario ranges and timing rules on, and how do you decide that enough cases have been run? |
-| RQ3 | 홍영기 | 모델을 '검증됐다'고 판정하는 정량 기준은 무엇인가요? 근거 없는 입력값은 어떤 순서로 실측해 맞추나요? | モデルを「検証済み」と判定する定量基準は何ですか。根拠のない入力値は、どの順番で実測して合わせますか。 | What quantitative criterion makes a model "validated"? In what order do you measure and fit inputs that have no source? |
-| RQ4 | 박상형 | 해석을 대신하는 AI가 학습 범위 밖에서 틀리는 것을 어떻게 알아채고, 어디까지 설계 판단에 쓰나요? | 解析の代わりに使うAI（サロゲートモデル）が学習範囲の外で間違えることを、どう検知しますか。どこまで設計判断に使いますか。 | How do you detect errors of an AI surrogate outside its training range, and how far do you rely on it for design decisions? |
+| 질문 1 | 김형섭 | 가상 센서(센서 모델)를 실제 센서와 무엇으로 맞추나요? 얼마나 같아야 검증에 쓸 수 있다고 판단하나요? | 仮想センサ（センサモデル）は、実際のセンサと何で合わせていますか。どの程度一致すれば検証に使えると判断しますか。 | How do you match a virtual sensor model to the real sensor, and how close must it be before you use it for validation? |
+| 질문 2 | 조예린 | 시나리오의 범위와 시점 규칙은 무엇을 근거로 정하고, 몇 가지를 돌려야 충분하다고 판정하나요? | シナリオの範囲とタイミングの決め方は何を根拠にしていますか。何ケース実行すれば十分だと判定しますか。 | What do you base scenario ranges and timing rules on, and how do you decide that enough cases have been run? |
+| 질문 3 | 홍영기 | 모델을 '검증됐다'고 판정하는 정량 기준은 무엇인가요? 근거 없는 입력값은 어떤 순서로 실측해 맞추나요? | モデルを「検証済み」と判定する定量基準は何ですか。根拠のない入力値は、どの順番で実測して合わせますか。 | What quantitative criterion makes a model "validated"? In what order do you measure and fit inputs that have no source? |
+| 질문 4 | 박상형 | 해석을 대신하는 AI가 학습 범위 밖에서 틀리는 것을 어떻게 알아채고, 어디까지 설계 판단에 쓰나요? | 解析の代わりに使うAI（サロゲートモデル）が学習範囲の外で間違えることを、どう検知しますか。どこまで設計判断に使いますか。 | How do you detect errors of an AI surrogate outside its training range, and how far do you rely on it for design decisions? |
 
-공동 부스 1은 MBD 특별전시(AZAPA 등)에서 RQ2·RQ3, 공동 부스 2는 해석·AI 업체에서 RQ1·RQ4를 묻는다. 부스 2는 현장에서 팀이 고른다.
+공동 부스 1은 MBD 특별전시(AZAPA 등)에서 질문 2·3, 공동 부스 2는 해석·AI 업체에서 질문 1·4를 묻는다. 부스 2는 현장에서 팀이 고른다.
 
 ## 보조 질문 8개 (개인 부스 2곳씩)
 
 | | 한국어 | 日本語 |
 |---|---|---|
-| 1-① | AI가 틀린 값을 낸 사례와 그것을 걸러낸 방법을 알려 주세요. | AIが誤った値を出した事例と、それをどう見つけたかを教えてください。 |
+| 1-① | 사람처럼 반사가 약한 표적과 바닥 반사는 센서 모델에서 어떻게 다루나요? | 人のように反射の弱い対象や路面からの反射は、センサモデルでどう扱いますか。 |
 | 1-② | 가상 센서와 실측은 원신호, 검출점, 물체 목록 중 어느 단계에서 비교하나요? | 仮想センサと実測の一致性は、生信号・検出点・物標リストのどの段階で比較しますか。 |
 | 2-① | 사고 기록 같은 글 자료에서 생성 AI로 시나리오를 뽑아 쓰나요? | 事故記録などの文章から、生成AIでシナリオを抽出して使っていますか。 |
 | 2-② | 보행자가 반응하는 모델과 반응하지 않는 최악 가정 중 무엇을 기준으로 하나요? | 歩行者が反応するモデルと、反応しない最悪想定のどちらを基準にしますか。 |
@@ -42,12 +42,12 @@
 
 질문 수준은 되물음을 받았을 때 드러난다. 자기 질문에 대해 아래는 자기 말로 설명할 수 있어야 한다.
 
-- 김형섭: 근거 대조가 무엇을 걸러내고 무엇을 못 걸러내는지. 문장은 맞아도 해석이 틀릴 수 있다 ('달리는 성인'을 8 km/h로 읽은 값). 레이더 0.75 m 분해능이 무슨 뜻인지.
+- 김형섭: 우리 레이더 모델이 무엇을 단순화했는지(가장 가까운 것 하나, 0.75 m 단위, 초당 10번, 바닥 반사 없음). 0.75 m 분해능이 무슨 뜻인지.
 - 조예린: 시점 규칙(제동하지 않으면 정면에서 만남)과 식 $d_0 = v_r L / v_p$. 임의 격자에서 36가지가 왜 헛돌았는지.
 - 홍영기: 식 $s = v_r t_d + v_r^2/(2a)$. 감속도와 지연을 0.5 m/s², 0.3 s로 바꾸면 설계 C의 정면 충돌이 2건에서 17건이 되는 이유.
 - 박상형: 식 $\tan\theta = v_p / v_r$ 로 시야각 조건을 유도하는 과정. 2D 계산 1,818건이 약 8분이고 3D로 옮기면 왜 전부 못 돌리는지.
 
-읽을 자료 (한 사람 30분): 김형섭 TRACE 초록(arXiv:2502.02025), 조예린 ISO 34502 소개와 Euro NCAP 보행자 시나리오 정의, 홍영기 JAMBE 소개(MONOist 2021-09-27 기사), 박상형 NAFEMS 2025 Neural Concept·AVL 발표 요약.
+읽을 자료 (한 사람 30분): 김형섭 일본 DIVP 프로젝트 소개(가상 공간의 센서 모델), 조예린 ISO 34502 소개와 Euro NCAP 보행자 시나리오 정의, 홍영기 JAMBE 소개(MONOist 2021-09-27 기사), 박상형 NAFEMS 2025 Neural Concept·AVL 발표 요약.
 
 ## 컨퍼런스 (11/26 MBD 포럼, 사전 신청 여부는 현장 확인)
 
@@ -55,7 +55,7 @@
 - 14:00 MBSE 영역의 MBD 도입과 성능 시뮬레이션 (AZAPA)
 - 15:00 실패에서 배우는 MBD 도입: 걸림돌 10가지 (퍼솔크로스테크놀로지)
 
-메모: 가장 남은 문장 하나, 그리고 RQ1~4 중 어디에 닿았는지.
+메모: 가장 남은 문장 하나, 그리고 질문 1~4 중 어디에 닿았는지.
 
 ## 부스 메모 (한 부스에 하나)
 
