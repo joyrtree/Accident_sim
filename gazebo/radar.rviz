@@ -1,0 +1,48 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (1 m)
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 20
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/LaserScan
+      Name: LiDAR (all, grey)
+      Enabled: true
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 160; 160; 160
+    - Class: rviz_default_plugins/LaserScan
+      Name: Radar beam (orange)
+      Enabled: true
+      Topic:
+        Value: /aeb/radar_scan
+      Style: Points
+      Size (Pixels): 6
+      Color Transformer: FlatColor
+      Color: 255; 150; 0
+    - Class: rviz_default_plugins/Marker
+      Name: Radar theta and range
+      Enabled: true
+      Topic:
+        Value: /aeb/radar_fov
+  Global Options:
+    Fixed Frame: laser_frame
+    Background Color: 30; 30; 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Scale: 35
+      X: 3
+      Y: 0
