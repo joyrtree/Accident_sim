@@ -10,6 +10,6 @@ if [ "$1" = "--glide" ]; then
   python3 demo/walkers.py --glide >/dev/null 2>&1 &
   W=$!; trap 'kill $W 2>/dev/null' EXIT
 else
-  python3 demo/walkers.py || exit 1
+  python3 demo/walkers.py
 fi
 python3 demo/drive.py

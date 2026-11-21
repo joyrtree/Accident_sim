@@ -94,13 +94,10 @@ def main():
         return
     remove_all()                              # leftovers from an earlier run
     time.sleep(0.5)
-    ok = 0
     for i, (x, yn, ys, v, delay) in enumerate(PEOPLE, 1):
-        ok += gzcli.create(actor_sdf('actor_%d' % i, x, yn, ys, v, delay), 'actor_%d' % i)
-    if ok == 0:
-        sys.exit('걷는 사람(actor)을 만들지 못했습니다. python3 demo/walkers.py --glide 로 단순 모형을 쓰세요.')
-    print('걷는 사람 %d명을 넣었습니다. 처음에는 사람 모델을 내려받느라 1분쯤 걸릴 수 있습니다.' % ok)
-    print('사람이 안 보이면: python3 demo/walkers.py --remove 후 python3 demo/walkers.py --glide')
+        gzcli.create(actor_sdf('actor_%d' % i, x, yn, ys, v, delay), 'actor_%d' % i)
+    print('걷는 사람 %d명을 요청했습니다. 처음에는 사람 모델을 내려받느라 1분쯤 걸릴 수 있습니다.' % len(PEOPLE))
+    print('2분이 지나도 안 보이면 q 로 끄고: bash demo/drive.sh --glide')
 
 
 if __name__ == '__main__':
