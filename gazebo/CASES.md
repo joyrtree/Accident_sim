@@ -13,13 +13,14 @@
 ## 순서
 
 ```bash
-# 터미널 1
-source gazebo/common.sh && ros2 launch patrol_gazebo sim.launch.py use_lidar:=true world:=paldal_parking_night_dusk.sdf
-# 터미널 2 (한 번만)
-bash gazebo/preflight.sh
+bash setup.sh                  # 한 번만
+bash gazebo/sim.sh             # 터미널 1
+bash gazebo/preflight.sh       # 터미널 2
+bash gazebo/run_case.sh 1 A    # 한 건 (아래 표의 번호, 설계 A 또는 C)
+bash gazebo/run_case.sh all    # 20건
 ```
 
-건마다: 터미널 3에서 보행자 스크립트를 먼저 띄우고(로봇이 다가올 때까지 기다린다), 터미널 2에서 로봇을 출발시킨다. 한 건이 끝나면 `source gazebo/common.sh && reset_robot`.
+`run_case.sh`가 로봇을 출발점에 돌려놓고, 사람을 대기시키고, 로봇을 출발시키는 것까지 한다. 아래 '명령' 절은 같은 일을 손으로 할 때의 명령이다.
 
 | # | 사람 (m/s) | 로봇 (m/s) | 2D 예측: 설계 A | 2D 예측: 설계 C | Gazebo A | Gazebo C |
 |---|---|---|---|---|---|---|

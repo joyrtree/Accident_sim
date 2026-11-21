@@ -1,13 +1,20 @@
 # Shared settings for the Gazebo runs. Source this file; do not execute it.
 # S1_ROOT must point at the team repo's autonomous_driving_simulation folder.
-: "${S1_ROOT:=$HOME/projects/s1_patrol_robot/autonomous_driving_simulation}"
+_here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ -z "$S1_ROOT" ]; then                      # setup.sh 가 받은 곳을 먼저 찾고, 없으면 예전 위치
+  if [ -d "$_here/third_party/s1_patrol_robot/autonomous_driving_simulation" ]; then
+    S1_ROOT="$_here/third_party/s1_patrol_robot/autonomous_driving_simulation"
+  else
+    S1_ROOT="$HOME/projects/s1_patrol_robot/autonomous_driving_simulation"
+  fi
+fi
 if [ ! -f "$S1_ROOT/patrol_ws/env.sh" ]; then
-  echo "S1_ROOT=$S1_ROOT 에 patrol_ws/env.sh 가 없습니다. export S1_ROOT=<.../autonomous_driving_simulation> 후 다시 실행하세요." >&2
+  echo "선배 시뮬레이션을 찾지 못했습니다 ($S1_ROOT). 레포 맨 위에서 bash setup.sh 를 먼저 실행하세요." >&2
   return 1 2>/dev/null || exit 1
 fi
 source "$S1_ROOT/patrol_ws/env.sh"            # ROS_DOMAIN_ID=42, GZ_PARTITION=patrol_sim, ROS + workspace
 export S1_ROOT
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO="$_here"
 WORLD=paldal_parking_night                      # <world name> in every paldal_parking_night*.sdf
 SPAWN_X=-34.3; SPAWN_Y=50.2                     # team spawn point: centre of the middle east-west aisle
 

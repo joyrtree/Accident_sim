@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# 한 번만 실행: 선배 시뮬레이션을 받아 빌드한다 (Ubuntu 22.04 + ROS 2 Humble).
+#   bash setup.sh
+# 선배 레포(ornithopter-hb/s1_patrol_robot, Jaeung 브랜치)는 75 MB라 이 레포에 복사하지 않고 third_party/ 에 받는다.
+set -e
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SIM="$REPO/third_party/s1_patrol_robot"
+PIN=51ae9cd    # 이 커밋에서 우리 스크립트의 좌표(월드 이름, 출발점, 통로)를 맞췄다
+
+[ -f /opt/ros/humble/setup.bash ] || { echo "ROS 2 Humble 이 없습니다 (/opt/ros/humble). 먼저 설치하세요."; exit 1; }
+
+echo "[1/4] 선배 시뮬레이션 받기 -> third_party/s1_patrol_robot"
+if [ ! -d "$SIM/.git" ]; then
+  mkdir -p "$REPO/third_party"
+  git clone -b Jaeung https://github.com/ornithopter-hb/s1_patrol_robot.git "$SIM"
+fi
+git -C "$SIM" fetch -q origin Jaeung || true
+git -C "$SIM" checkout -q "$PIN"
+echo "    선배 레포 커밋: $(git -C "$SIM" log --oneline -1)"
+
+echo "[2/4] Gazebo Harmonic 확인"
+if ! command -v gz >/dev/null 2>&1; then
+  bash "$SIM/autonomous_driving_simulation/scripts/install_gazebo_harmonic.sh"
+fi
+gz sim --version | head -1
+
+echo "[3/4] 파이썬 패키지 확인"
+python3 -c "import numpy, yaml" 2>/dev/null || sudo apt-get install -y python3-numpy python3-yaml
+
+echo "[4/4] 선배 워크스페이스 빌드"
+cd "$SIM/autonomous_driving_simulation/patrol_ws"
+set +u; source env.sh
+colcon build --symlink-install
+echo
+echo "완료. 다음: 터미널 1에서  bash gazebo/sim.sh"

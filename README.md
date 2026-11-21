@@ -48,16 +48,30 @@ python3 doc2test/plot_compare.py           #    그림 2장
 
 실행하지 못했으면 발표 자료 11장의 제목을 "재실험 계획"으로 바꾼다.
 
-## Gazebo로 확인하기: 돌리고 넘길 것
+## Gazebo로 확인하기 (동방 PC)
 
-사전 계산에서 결과가 바뀌는 경계 10건만 선배의 `paldal_parking_night` 월드에서 선배 로봇(`patrol_bot`)으로 돌려, 예측이 3D에서도 맞는지 본다. 사람은 사람 모형이 차 사이에서 나온다. 명령과 예측 표는 `gazebo/CASES.md`.
-**`gazebo/` 의 파일은 실제 Gazebo에서 실행해 본 적이 없다.** 아래 1번을 먼저 넘겨서 스크립트부터 맞춘다.
+사전 계산에서 결과가 바뀌는 경계 10건을 선배의 `paldal_parking_night` 월드에서 선배 로봇(`patrol_bot`)으로 돌려, 예측이 3D에서도 맞는지 본다. 사람 모형이 차 사이에서 나온다. 케이스 표와 2D 예측은 `gazebo/CASES.md`.
+**`gazebo/` 의 스크립트는 실제 Gazebo에서 실행해 본 적이 없다.** 1건만 먼저 돌려서 확인한다.
 
-넘기는 방법: `git add results && git commit -m "gazebo runs" && git push`
+필요한 것: Ubuntu 22.04, ROS 2 Humble. 선배 시뮬레이션은 `setup.sh`가 `third_party/`에 받는다 (75 MB라 이 레포에는 넣지 않았다).
 
-1. 처음 띄웠을 때: `bash gazebo/preflight.sh` 출력 전체, 로봇과 사람 모형이 보이는 화면 캡처 1장, 에러가 나면 터미널 글자 그대로
-2. 10건을 돌린 뒤: `results/gz_dart_runs.csv`, `results/aeb_runs.csv`, `results/aeb_log_*.csv`, Gazebo 실시간 배율(RTF)
-3. 발표용: 사람이 나오는 순간과 로봇이 멈추거나 닿은 순간의 캡처 2~3장, 가능하면 짧은 영상
+```bash
+git clone https://github.com/joyrtree/japan_presentation_project.git
+cd japan_presentation_project
+bash setup.sh                       # 한 번만: 선배 시뮬 받기, Gazebo 없으면 설치, 빌드
+
+# 터미널 1 (켜 둔다)
+bash gazebo/sim.sh
+
+# 터미널 2
+bash gazebo/preflight.sh            # 점검. "없음"이 나오면 멈추고 출력을 넘긴다
+bash gazebo/run_case.sh 1 A         # 한 건만 먼저. 사람이 차 사이에서 나오고 로봇이 멈추는지 본다
+bash gazebo/run_case.sh all         # 문제없으면 20건 (약 20분)
+
+git add results && git commit -m "gazebo runs" && git push
+```
+
+넘길 것: `preflight.sh` 출력, 첫 1건의 터미널 출력과 화면 캡처, 20건 뒤의 `results/` 폴더, Gazebo 창 아래 RTF 값, 발표용 캡처나 영상(우분투 `Ctrl+Alt+Shift+R`).
 
 Gazebo에 레이더는 없다. 가상 LiDAR(`use_lidar:=true`)에 레이더 모델(좌우 60°, 0.75 m 단위, 10 Hz)을 씌운 값을 쓴다. Gazebo도 시뮬레이션이며 실물이 아니다.
 
