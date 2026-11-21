@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레이더 높이·각도 슬라이더</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: controls on the left, side-view drawing and readouts on the right; stacks on a phone */
+:root{
+  --bg:#eef1f4; --surface:#fbfcfd; --ink:#16212c; --muted:#5d6b78; --line:#cfd6dd;
+  --beam:#0f7f8c; --beam-fill:rgba(15,127,140,.16);
+  --warn:#c2560a; --ok:#2c7a4b; --person:#33414f;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161c; --surface:#18212a; --ink:#e6ecf1; --muted:#93a1ae; --line:#2e3b47;
+    --beam:#4cc3cf; --beam-fill:rgba(76,195,207,.18);
+    --warn:#f0924a; --ok:#6cc48d; --person:#c3ced8; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18212a; --ink:#e6ecf1; --muted:#93a1ae; --line:#2e3b47;
+  --beam:#4cc3cf; --beam-fill:rgba(76,195,207,.18);
+  --warn:#f0924a; --ok:#6cc48d; --person:#c3ced8; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;padding:24px 16px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:26px;line-height:1.25;margin:0;font-weight:700;text-wrap:balance}
+.lede{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.controls{display:flex;flex-direction:column;gap:20px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.ctl output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:19px;color:var(--beam);font-weight:600}
+.ctl small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--beam);height:28px}
+input[type=range]:focus-visible,button:focus-visible{outline:2px solid var(--beam);outline-offset:2px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--beam)}
+button[aria-pressed="true"]{background:var(--beam);border-color:var(--beam);color:var(--surface);font-weight:600}
+.sub{font-size:13.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.right{display:flex;flex-direction:column;gap:18px;min-width:0}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;border:1.5px solid currentColor}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)}
+.scene{overflow-x:auto}
+svg{display:block;width:100%;min-width:560px;height:auto}
+.t{font-family:var(--mono);font-size:13px;fill:var(--muted)}
+.tl{font-family:var(--sans);font-size:14px;font-weight:600}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.ro{border-left:3px solid var(--line);padding-left:12px}
+.ro b{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:22px;font-weight:600}
+.ro span{color:var(--muted);font-size:14px}
+.strips{display:flex;flex-direction:column;gap:8px}
+.strip{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px;font-size:14px}
+.cells{display:grid;grid-template-columns:repeat(50,1fr);height:22px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.cells i{background:var(--beam)}
+.axis{display:grid;grid-template-columns:86px 1fr;gap:10px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.axis div{display:flex;justify-content:space-between}
+.note{color:var(--muted);font-size:14.5px;max-width:75ch;margin:0}
+.note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>레이더를 어느 높이에, 고개를 몇 도 들어서 달까</h1>
+    <p class="lede">순찰 로봇을 옆에서 본 그림이에요. 슬라이더를 움직이면 레이더 빔이 사람 몸을 얼마나 덮는지, 바닥이 몇 m부터 빔에 들어오는지 바로 바뀌어요.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel controls" aria-label="조절">
+      <div class="ctl">
+        <label for="h">레이더 높이 <output id="hOut"></output></label>
+        <input type="range" id="h" min="0.05" max="0.80" step="0.01" value="0.15">
+        <small>바닥에서 레이더까지</small>
+      </div>
+      <div class="ctl">
+        <label for="th">고개 각도 <output id="thOut"></output></label>
+        <input type="range" id="th" min="-10" max="45" step="1" value="0">
+        <small>0°는 정면, +는 하늘 쪽</small>
+      </div>
+      <div class="ctl">
+        <label for="d">사람까지 거리 <output id="dOut"></output></label>
+        <input type="range" id="d" min="0.3" max="5" step="0.05" value="2">
+      </div>
+      <div>
+        <div class="sub">사람 키</div>
+        <div class="seg" id="who">
+          <button type="button" data-h="1.7" aria-pressed="true">어른 1.7 m</button>
+          <button type="button" data-h="1.0" aria-pressed="false">어린이 1.0 m</button>
+        </div>
+      </div>
+      <div>
+        <div class="sub">시험하려던 조합</div>
+        <div class="seg" id="presets">
+          <button type="button" data-p="0.15,0">0.15 m · 0°</button>
+          <button type="button" data-p="0.30,10">0.30 m · 10°</button>
+          <button type="button" data-p="0.50,20">0.50 m · 20°</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label for="be">세로 빔 반각 <output id="beOut"></output></label>
+        <input type="range" id="be" min="10" max="60" step="1" value="30">
+        <small>가정값 30°. LD2410 데이터시트에서 확인하면 여기서 바꿔요.</small>
+      </div>
+    </section>
+
+    <div class="right">
+      <div class="pills" id="pills"></div>
+      <section class="panel scene" aria-label="옆에서 본 그림">
+        <svg id="svg" viewBox="0 0 900 400" role="img" aria-label="레이더 빔과 사람의 옆모습"></svg>
+      </section>
+      <section class="panel readouts" id="readouts"></section>
+      <section class="panel strips">
+        <div class="sub">거리마다 빔에 들어오는 몸의 비율 (진할수록 많이 들어옴)</div>
+        <div class="strip"><span>어른 1.7 m</span><div class="cells" id="cA"></div></div>
+        <div class="strip"><span>어린이 1.0 m</span><div class="cells" id="cC"></div></div>
+        <div class="axis"><span></span><div><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 m</span></div></div>
+      </section>
+      <p class="note"><b>이 그림은 기하 계산만 해요.</b> 빔 안에 들어왔다고 실제 레이더가 잡는다는 뜻은 아니에요. 실제 LD2410이 바닥 반사를 사람으로 착각하는지, 세로 빔이 정말 몇 도인지는 실물로 재야 알 수 있어요. 최대 거리 5 m, 레이더는 한 점으로 봤어요.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var RMAX = 5.0, S = 150, L = 90, ZMAX = 2.3, T = 10, GY = T + ZMAX * S;
+  var $ = function(id){ return document.getElementById(id); };
+  var st = { H: 1.7 };
+  var rad = function(a){ return a * Math.PI / 180; };
+  var X = function(x){ return L + x * S; }, Y = function(z){ return T + (ZMAX - z) * S; };
+  var f2 = function(v){ return v.toFixed(2); };
+
+  // a point (x, z) is inside the beam if its elevation angle from the radar is within theta ± beta and it is within range
+  function inBeam(x, z, h, th, be){
+    var a = Math.atan2(z - h, x) * 180 / Math.PI;
+    return a >= th - be && a <= th + be && Math.hypot(x, z - h) <= RMAX;
+  }
+  // part of a standing person (0..H) inside the beam at distance x: fraction, lowest and highest covered height
+  function body(x, H, h, th, be){
+    var n = 200, c = 0, lo = null, hi = null;
+    for (var i = 0; i <= n; i++){
+      var z = H * i / n;
+      if (inBeam(x, z, h, th, be)){ c++; if (lo === null) lo = z; hi = z; }
+    }
+    return { frac: c / (n + 1), lo: lo, hi: hi };
+  }
+  function groundFrom(h, th, be){
+    if (th >= be) return Infinity;
+    var g = h / Math.tan(rad(be - th));
+    return Math.hypot(g, h) <= RMAX ? g : Infinity;
+  }
+  function halfRange(H, h, th, be){
+    var a = null, b = null;
+    for (var i = 1; i <= 500; i++){
+      var x = i / 100;
+      if (body(x, H, h, th, be).frac >= 0.5){ if (a === null) a = x; b = x; }
+    }
+    return a === null ? '없음' : f2(a) + ' ~ ' + f2(b) + ' m';
+  }
+
+  function el(tag, attrs, text){
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function draw(){
+    var h = +$('h').value, th = +$('th').value, be = +$('be').value, d = +$('d').value, H = st.H;
+    $('hOut').textContent = f2(h) + ' m';
+    $('thOut').textContent = (th > 0 ? '+' : '') + th + '°';
+    $('beOut').textContent = '±' + be + '°';
+    $('dOut').textContent = f2(d) + ' m';
+
+    var svg = $('svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var defs = el('defs', {});
+    var cp = el('clipPath', { id: 'above' });
+    cp.appendChild(el('rect', { x: 0, y: 0, width: 900, height: GY }));
+    defs.appendChild(cp); svg.appendChild(defs);
+
+    // distance ticks
+    for (var m = 0; m <= 5; m++){
+      svg.appendChild(el('line', { x1: X(m), y1: GY, x2: X(m), y2: GY + 7, stroke: 'var(--muted)' }));
+      svg.appendChild(el('text', { x: X(m), y: GY + 24, 'text-anchor': 'middle', 'class': 't' }, m + ' m'));
+    }
+    for (var z = 0.5; z <= 2; z += 0.5){
+      svg.appendChild(el('line', { x1: X(0) - 60, y1: Y(z), x2: X(5.2), y2: Y(z), stroke: 'var(--line)', 'stroke-dasharray': '2 6' }));
+      svg.appendChild(el('text', { x: 4, y: Y(z) + 4, 'class': 't' }, z.toFixed(1)));
+    }
+
+    // beam sector
+    var pts = [X(0) + ',' + Y(h)];
+    for (var a = th - be; a <= th + be + 1e-9; a += 1){
+      pts.push(X(RMAX * Math.cos(rad(a))) + ',' + Y(h + RMAX * Math.sin(rad(a))));
+    }
+    svg.appendChild(el('polygon', { points: pts.join(' '), fill: 'var(--beam-fill)', stroke: 'var(--beam)', 'stroke-width': 1.5, 'clip-path': 'url(#above)' }));
+    svg.appendChild(el('line', { x1: X(0), y1: Y(h), x2: X(RMAX * Math.cos(rad(th))), y2: Y(h + RMAX * Math.sin(rad(th))),
+      stroke: 'var(--beam)', 'stroke-dasharray': '7 6', 'clip-path': 'url(#above)' }));
+
+    // ground, and the part of it inside the beam
+    svg.appendChild(el('line', { x1: 20, y1: GY, x2: 890, y2: GY, stroke: 'var(--ink)', 'stroke-width': 2 }));
+    var g = groundFrom(h, th, be);
+    if (isFinite(g)){
+      var gEnd = Math.sqrt(RMAX * RMAX - h * h);
+      svg.appendChild(el('line', { x1: X(g), y1: GY, x2: X(gEnd), y2: GY, stroke: 'var(--warn)', 'stroke-width': 7, 'stroke-linecap': 'round' }));
+      svg.appendChild(el('text', { x: X(g), y: GY + 42, 'class': 'tl', fill: 'var(--warn)', 'text-anchor': g > 4 ? 'end' : 'start' }, '바닥이 빔 안 ' + f2(g) + ' m부터'));
+    }
+
+    // robot and radar
+    svg.appendChild(el('rect', { x: X(-0.42), y: Y(Math.max(h, 0.12)), width: 0.42 * S, height: Math.max(h, 0.12) * S - 9, rx: 5, fill: 'none', stroke: 'var(--person)', 'stroke-width': 2 }));
+    svg.appendChild(el('circle', { cx: X(-0.32), cy: GY - 9, r: 9, fill: 'var(--person)' }));
+    svg.appendChild(el('circle', { cx: X(-0.10), cy: GY - 9, r: 9, fill: 'var(--person)' }));
+    svg.appendChild(el('circle', { cx: X(0), cy: Y(h), r: 6, fill: 'var(--beam)' }));
+    svg.appendChild(el('text', { x: X(-0.42), y: Y(Math.max(h, 0.12)) - 10, 'class': 'tl', fill: 'var(--ink)' }, '로봇'));
+
+    // person: outline, then the covered part
+    var b = body(d, H, h, th, be), w = 0.22 * S, head = 0.11 * S;
+    svg.appendChild(el('rect', { x: X(d) - w / 2, y: Y(H - 0.24), width: w, height: (H - 0.24) * S, rx: 8, fill: 'none', stroke: 'var(--person)', 'stroke-width': 2 }));
+    svg.appendChild(el('circle', { cx: X(d), cy: Y(H) + head, r: head, fill: 'none', stroke: 'var(--person)', 'stroke-width': 2 }));
+    if (b.lo !== null){
+      svg.appendChild(el('line', { x1: X(d), y1: Y(b.lo), x2: X(d), y2: Y(b.hi), stroke: 'var(--beam)', 'stroke-width': 9, 'stroke-linecap': 'round' }));
+    }
+    svg.appendChild(el('text', { x: X(d), y: Y(H) - 10, 'text-anchor': 'middle', 'class': 'tl', fill: 'var(--ink)' },
+      (H > 1.5 ? '어른' : '어린이') + ' · 몸의 ' + Math.round(b.frac * 100) + '%'));
+
+    // pills
+    var p = [];
+    p.push(isFinite(g) ? ['warn', '바닥이 ' + f2(g) + ' m부터 빔에 들어와요']
+                       : ['ok', '5 m 안에서는 바닥이 빔에 안 들어와요']);
+    p.push(b.frac >= 0.5 ? ['ok', '이 거리에서 몸의 ' + Math.round(b.frac * 100) + '%가 빔 안']
+                         : ['warn', '이 거리에서 몸의 ' + Math.round(b.frac * 100) + '%만 빔 안']);
+    $('pills').innerHTML = p.map(function(x){ return '<span class="pill ' + x[0] + '">' + x[1] + '</span>'; }).join('');
+
+    // readouts
+    var top = h + d * Math.tan(rad(Math.min(th + be, 89.9))), bot = h + d * Math.tan(rad(th - be));
+    var ro = [
+      [isFinite(g) ? f2(g) + ' m' : '안 들어옴', '바닥이 빔에 들어오기 시작하는 거리'],
+      [b.lo === null ? '없음' : f2(b.lo) + ' ~ ' + f2(b.hi) + ' m', '이 거리에서 빔이 덮는 몸 높이'],
+      [f2(Math.max(bot, 0)) + ' ~ ' + f2(top) + ' m', f2(d) + ' m 앞에서 빔의 아래·위 높이'],
+      [halfRange(1.7, h, th, be), '어른 몸의 절반 이상이 빔에 드는 구간'],
+      [halfRange(1.0, h, th, be), '어린이 몸의 절반 이상이 빔에 드는 구간']
+    ];
+    $('readouts').innerHTML = ro.map(function(r){ return '<div class="ro"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('');
+
+    // strips
+    [['cA', 1.7], ['cC', 1.0]].forEach(function(s){
+      var html = '';
+      for (var i = 0; i < 50; i++){
+        html += '<i style="opacity:' + body((i + 0.5) / 10, s[1], h, th, be).frac.toFixed(2) + '"></i>';
+      }
+      $(s[0]).innerHTML = html;
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('#presets button'), function(bn){
+      var v = bn.getAttribute('data-p').split(',');
+      bn.setAttribute('aria-pressed', (Math.abs(+v[0] - h) < 1e-6 && +v[1] === th) ? 'true' : 'false');
+    });
+  }
+
+  ['h', 'th', 'be', 'd'].forEach(function(id){ $(id).addEventListener('input', draw); });
+  $('who').addEventListener('click', function(e){
+    var bn = e.target.closest('button'); if (!bn) return;
+    st.H = +bn.getAttribute('data-h');
+    Array.prototype.forEach.call(this.children, function(c){ c.setAttribute('aria-pressed', c === bn ? 'true' : 'false'); });
+    draw();
+  });
+  $('presets').addEventListener('click', function(e){
+    var bn = e.target.closest('button'); if (!bn) return;
+    var v = bn.getAttribute('data-p').split(',');
+    $('h').value = v[0]; $('th').value = v[1]; draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

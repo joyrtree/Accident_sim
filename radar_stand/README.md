@@ -52,3 +52,7 @@ Gazebo에는 레이더 센서가 없다. 받침에 레이더 빔 모양(좌우 �
 - `results/radar_geom_pred.csv`, `results/radar_stand_summary.csv`, `results/radar_stand_frames.csv`, `results/real_stand.csv`
 
 `sweep.py`는 실제 Gazebo에서 실행해 본 적이 없다. `--quick`부터 돌리고, 사람 모형과 파란 상자(레이더 받침)가 통로에 보이는지 Gazebo 창에서 확인한다.
+
+## Slider page
+
+`radar_stand/slider.html` opens in any browser (no Gazebo, no install). Sliders for radar height, upward tilt, person distance and vertical half beam; it draws the side view and shows where the ground enters the beam and how much of an adult / child is inside it. Same geometry as `geometry.py`, plus the 5 m range limit.
