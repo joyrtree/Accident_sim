@@ -30,6 +30,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gazebo'))
+import gzcli  # noqa: E402
+
 import rclpy
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import PointCloud2
@@ -57,6 +60,7 @@ EXE, PKG = None, None
 
 
 def set_pose(name, x, y, z, pitch=0.0):
+    z += gzcli.ground(x, y)                    # all heights in this script are above the local ground
     req = ('name: "%s" position {x: %f y: %f z: %f} orientation {x: 0 y: %f z: 0 w: %f}'
            % (name, x, y, z, math.sin(pitch / 2), math.cos(pitch / 2)))
     subprocess.run([EXE, 'service', '-s', '/world/%s/set_pose' % WORLD, '--reqtype', PKG + '.Pose',

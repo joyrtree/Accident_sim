@@ -8,10 +8,13 @@ at a speed taken from the source cards (0.7 to 2.2 m/s), with a short pause at e
 They are moved about 10 times a second with the world's set_pose service, so they glide.
 Works with Gazebo Harmonic (`gz`) and falls back to Fortress (`ign`).
 """
-import shutil
+import os
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gazebo'))
+import gzcli  # noqa: E402
 
 WORLD = 'paldal_parking_night'
 #        name      x      y_north  y_south  speed  start delay
@@ -32,22 +35,14 @@ PERSON = ("<sdf version='1.9'><model name='{n}'><static>false</static><link name
           "</link></model></sdf>")
 
 
-def cli():
-    """('gz', 'gz.msgs') on Harmonic, ('ign', 'ignition.msgs') on Fortress."""
-    for exe, pkg in (('gz', 'gz.msgs'), ('ign', 'ignition.msgs')):
-        if shutil.which(exe):
-            out = subprocess.run([exe, 'service', '-l'], capture_output=True, text=True).stdout
-            if '/world/%s/set_pose' % WORLD in out:
-                return exe, pkg
-    sys.exit('set_pose 서비스를 찾지 못했습니다. Gazebo(bash gazebo/sim.sh)가 켜져 있는지 확인하세요.')
-
-
 def main():
-    exe, pkg = cli()
+    exe, pkg = gzcli.detect()
+    if exe is None:
+        sys.exit('set_pose 서비스를 찾지 못했습니다. bash gazebo/sim.sh 가 켜져 있는지 확인하세요.')
     print('using %s service' % exe)
     for n, x, yn, ys, v, _ in PEOPLE:
         subprocess.run(['ros2', 'run', 'ros_gz_sim', 'create', '-world', WORLD, '-name', n,
-                        '-string', PERSON.format(n=n), '-x', str(x), '-y', str(yn), '-z', '0.05'],
+                        '-string', PERSON.format(n=n), '-x', str(x), '-y', str(yn), '-z', str(gzcli.ground(x, yn) + 0.02)],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     t0 = time.time()
     print('사람 %d명이 걷기 시작합니다. Ctrl-C로 멈춥니다.' % len(PEOPLE))
@@ -65,10 +60,7 @@ def main():
                 y = ys + v * (s - walk - PAUSE)
             else:
                 y = yn
-            req = 'name: "%s" position {x: %f y: %f z: 0.05}' % (n, x, y)
-            subprocess.Popen([exe, 'service', '-s', '/world/%s/set_pose' % WORLD, '--reqtype', pkg + '.Pose',
-                              '--reptype', pkg + '.Boolean', '--timeout', '300', '--req', req],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            gzcli.set_pose(n, x, y, gzcli.ground(x, y) + 0.02, wait=False)
         time.sleep(0.1)
 
 

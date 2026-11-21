@@ -39,17 +39,24 @@ HALF_FOV, TTC_TH, V_MAX, W_STEP = math.radians(60.0), 2.5, 0.8, 0.4
 SPAWN = (-34.3, 50.2, 0.0)
 RED, YEL, GRN, OFF = '\033[41;97m', '\033[43;30m', '\033[32m', '\033[0m'
 
-try:                                             # ground height from the senior's terrain model, if available
-    from pathlib import Path
-    scene = Path(os.environ['S1_ROOT']) / 'scene'
-    sys.path.insert(0, str(scene))
-    import yaml
-    from builder.terrain import Terrain
-    _d = scene / 'paldal_parking'
-    _T = Terrain.load(_d, yaml.safe_load((_d / 'scene.yaml').read_text()).get('terrain'))
-    def ground(x, y): return _T.z(x, y)
-except Exception:
-    def ground(x, y): return 0.0
+ground = gzcli.ground
+KEYS = {'w': 'w', 'W': 'w', 'ㅈ': 'w', '\x1b[A': 'w', 's': 's', 'S': 's', 'ㄴ': 's', '\x1b[B': 's',
+        'a': 'a', 'A': 'a', 'ㅁ': 'a', '\x1b[D': 'a', 'd': 'd', 'D': 'd', 'ㅇ': 'd', '\x1b[C': 'd',
+        ' ': ' ', 'q': 'q', 'Q': 'q', 'ㅂ': 'q'}
+
+
+def read_keys(fd):
+    """Pending key presses as a list of w/s/a/d/space/q (accepts capitals, arrow keys and Korean-layout keys)."""
+    out = []
+    while select.select([fd], [], [], 0)[0]:
+        text = os.read(fd, 64).decode('utf-8', 'ignore')
+        i = 0
+        while i < len(text):
+            tok = text[i:i + 3] if text.startswith('\x1b[', i) else text[i]
+            i += len(tok)
+            if tok in KEYS:
+                out.append(KEYS[tok])
+    return out
 
 
 def yaw_of(q):
@@ -78,19 +85,20 @@ def main():
     v = w = 0.0
     kinematic, pose = False, None
     cmd_time, ref = 0.0, None                     # seconds spent commanding motion, pose when that started
-    old = termios.tcgetattr(sys.stdin)
-    tty.setcbreak(sys.stdin.fileno())
-    print('w/s 속도, a/d 회전, space 정지, q 종료   (ROS_DOMAIN_ID=%s)' % os.environ.get('ROS_DOMAIN_ID', '0'))
+    fd = sys.stdin.fileno()
+    old = termios.tcgetattr(fd)
+    tty.setcbreak(fd)
+    print('이 창을 클릭하고:  w/s(또는 위/아래 화살표) 속도   a/d(또는 좌/우) 회전   space 정지   q 종료')
+    print('ROS_DOMAIN_ID=%s' % os.environ.get('ROS_DOMAIN_ID', '0'))
     t0 = last = time.time()
     try:
         while rclpy.ok():
             rclpy.spin_once(node, timeout_sec=0.0)
-            while select.select([sys.stdin], [], [], 0)[0]:
-                k = sys.stdin.read(1)
+            for k in read_keys(fd):
                 if k == 'w': v = min(V_MAX, round(v + 0.1, 2))
                 elif k == 's': v = max(-V_MAX, round(v - 0.1, 2))
-                elif k == 'a': w = min(1.6, w + W_STEP)
-                elif k == 'd': w = max(-1.6, w - W_STEP)
+                elif k == 'a': w = min(1.6, round(w + W_STEP, 2))
+                elif k == 'd': w = max(-1.6, round(w - W_STEP, 2))
                 elif k == ' ': v = w = 0.0
                 elif k == 'q': raise KeyboardInterrupt
             now = time.time()
@@ -121,17 +129,18 @@ def main():
                 speed, xy = v, pose[:2]
             t = now - t0
             if st['beam'] is None:
-                line = ' /scan 없음 (Gazebo를 bash gazebo/sim.sh 로 켰는지 확인)'
+                line = ' /scan 없음'
                 r = c = float('inf'); brake = False
             else:
                 r = radar.update(t, st['beam'])
                 c = ttc(r, speed)
                 brake = c < TTC_TH
                 col = RED if brake else (YEL if c < 2 * TTC_TH else GRN)
-                line = '%s 레이더 %s | 실제 %5.2f m | TTC %s %s%s' % (
-                    col, '없음  ' if math.isinf(r) else '%4.2f m' % r, min(st['beam'], 99.0),
-                    '  -  ' if math.isinf(c) else '%4.1f s' % c, '정지해야 함!' if brake else '', OFF)
-            print('\r명령 %+.1f m/s 회전 %+.1f | 속도 %+.2f |%s%s      ' % (v, w, speed, line, ' [직접 이동]' if kinematic else ''),
+                line = '%s radar %s true %4.2fm TTC %s %s%s' % (
+                    col, ' none ' if math.isinf(r) else '%4.2fm' % r, min(st['beam'], 99.0),
+                    '  - ' if math.isinf(c) else '%4.1fs' % c, 'STOP!' if brake else '', OFF)
+            # one short line (under 80 columns) so it overwrites itself instead of scrolling
+            print('\033[2K\rcmd v%+.1f w%+.1f | v %+.2f |%s%s' % (v, w, speed, line, ' [direct]' if kinematic else ''),
                   end='', flush=True)
             log.writerow(['%.2f' % t, 'kinematic' if kinematic else 'cmd_vel', '%.2f' % xy[0], '%.2f' % xy[1],
                           '' if st['beam'] is None else '%.3f' % st['beam'], '' if math.isinf(r) else '%.2f' % r,
@@ -140,7 +149,7 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old)
+        termios.tcsetattr(fd, termios.TCSADRAIN, old)
         pub.publish(Twist())
         f.close()
         print('\n기록 저장: %s' % path)

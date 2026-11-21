@@ -37,3 +37,28 @@ def set_pose(name, x, y, z, yaw=0.0, pitch=0.0, wait=True, world=WORLD):
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     else:
         subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+_terrain = None
+
+
+def ground(x, y):
+    """Ground height [m] at (x, y) from the senior's terrain model (the lot sits about 0.5 m below z = 0)."""
+    global _terrain
+    if _terrain is None:
+        try:
+            import os, sys
+            from pathlib import Path
+            here = Path(__file__).resolve().parent.parent
+            root = os.environ.get('S1_ROOT') or str(here / 'third_party' / 's1_patrol_robot' / 'autonomous_driving_simulation')
+            scene = Path(root) / 'scene'
+            sys.path.insert(0, str(scene))
+            import yaml
+            from builder.terrain import Terrain
+            d = scene / 'paldal_parking'
+            t = Terrain.load(d, yaml.safe_load((d / 'scene.yaml').read_text()).get('terrain'))
+            _terrain = t.z
+        except Exception as e:
+            print('지형 모델을 못 읽어 통로 평균 높이(-0.5 m)를 씁니다: %s' % e)
+            _terrain = lambda x, y: -0.5
+    return _terrain(x, y)
