@@ -6,10 +6,10 @@
 source "$(dirname "$0")/../gazebo/common.sh" || exit 1
 cd "$REPO"
 if [ "$1" = "--glide" ]; then
-  python3 demo/walkers.py --remove
-  python3 demo/walkers.py --glide >/dev/null 2>&1 &
+  shift
+  python3 demo/walkers.py --glide "$@" >/dev/null 2>&1 &
   W=$!; trap 'kill $W 2>/dev/null' EXIT
 else
-  python3 demo/walkers.py
+  python3 demo/walkers.py "$@"          # e.g. bash demo/drive.sh --speed 1.5
 fi
 python3 demo/drive.py
