@@ -106,6 +106,8 @@ def main():
             sys.exit('--head-on needs --v-robot')
         a.d_start = a.v_robot * (PED_Y0 - AISLE_Y) / a.ped_speed
     spawn(a.name, a.ped_sdf)
+    time.sleep(1.0)
+    set_pose(a.name, CROSS_X, PED_Y0, 0.02)      # a pedestrian left over from the previous run goes back to its start
     rclpy.init()
     node = rclpy.create_node('dart_out_gz')
     pos = {}
