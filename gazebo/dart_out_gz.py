@@ -2,9 +2,8 @@
 """Pedestrian dart-out in Gazebo: a person-shaped model crosses the aisle when the vehicle gets close.
 
 Run AFTER `source gazebo/common.sh`, with the sim up and the AEB node started in another terminal.
-Command pairs: gazebo/CAR.md (car model) and gazebo/CASES.md (the senior's patrol robot).
+Normally started by gazebo/run_case.sh; the cases are listed in gazebo/CASES.md.
 
-  python3 gazebo/dart_out_gz.py --vehicle car --ped-speed 1.39 --v-robot 4.17 --head-on --case 3
   python3 gazebo/dart_out_gz.py --vehicle robot --ped-speed 1.0 --v-robot 0.5 --head-on --design A --case 1
 
 --head-on starts the pedestrian so that it reaches the lane centre just as the vehicle's front gets
@@ -37,8 +36,7 @@ WORLD = 'paldal_parking_night'
 CROSS_X, PED_Y0, AISLE_Y = -27.0, 52.4, 50.2      # gap between two parked cars; same numbers as sim2d/dart_out.py
 HEIGHT, PED_RADIUS = 1.7, 0.25
 # body extents measured from the model origin, and the odometry topic, per vehicle
-VEHICLES = {'robot': dict(rear=0.20, front=0.10, half_w=0.10, odom='/ground_truth/odom'),
-            'car': dict(rear=2.20, front=2.20, half_w=0.90, odom='/model/aeb_car/odometry')}
+VEHICLES = {'robot': dict(rear=0.20, front=0.10, half_w=0.10, odom='/ground_truth/odom')}
 REPO = Path(__file__).resolve().parent.parent
 
 try:
@@ -89,14 +87,14 @@ def separation(v, rx, ry, px, py):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--vehicle', choices=sorted(VEHICLES), default='car')
+    ap.add_argument('--vehicle', choices=sorted(VEHICLES), default='robot')
     ap.add_argument('--ped-speed', type=float, default=1.39)
     ap.add_argument('--d-start', type=float, default=5.0, help='vehicle front to crossing point when the pedestrian starts')
     ap.add_argument('--v-robot', type=float, default=None, help='vehicle cruise speed [m/s]; needed for --head-on')
     ap.add_argument('--head-on', action='store_true', help='set d_start from the head-on timing rule')
     ap.add_argument('--ped-sdf', default='', help='model.sdf of a person mesh (e.g. downloaded from Fuel)')
     ap.add_argument('--design', default='', help='label only')
-    ap.add_argument('--case', default='', help='label only (row number in CAR.md / CASES.md)')
+    ap.add_argument('--case', default='', help='label only (row number in CASES.md)')
     ap.add_argument('--odom-topic', default='')
     ap.add_argument('--name', default='pedestrian')
     a = ap.parse_args()
