@@ -4,7 +4,7 @@
   python3 hardware/front_panel.py [--h 0.4]
 
 One printed part. Print it lying on its back (flat face on the bed), no supports.
-Top to bottom when mounted: radar (LD2410C, 10 deg up), camera (25 x 24 mm OV5647 night-vision board, 15 deg up),
+Top to bottom when mounted: radar (LD2410C, 10 deg up), camera (YR-030: 25 x 24 mm board with two IR lamp boards, 73.59 mm wide in total, 15 deg up),
 ultrasonic (HC-SR04, 0 deg). Units mm. x = width, y = up on the robot, z = forward.
 
 The shape is built as a signed distance field and meshed with marching cubes, so edges carry a small
@@ -18,12 +18,14 @@ import numpy as np
 from skimage import measure
 
 P = dict(
-    W=70.0, H=100.0, T=3.0,            # plate
-    bolt_d=3.4, bolt_x=30.0, bolt_y=5.0,  # four M3 holes, 5 mm from the edges
+    W=80.0, H=100.0, T=3.0,            # plate
+    bolt_d=3.4, bolt_x=35.0, bolt_y=5.0,  # four M3 holes, 5 mm from the edges
     # radar: LD2410C 22 x 16 mm (measured by the team: 21.91 x 15.93)
-    rad_tilt=10.0, rad_y=84.0, rad_pad_w=28.0, rad_pad_h=22.0, rad_base=2.5,
+    rad_tilt=10.0, rad_y=84.0, rad_pad_w=28.0, rad_pad_h=22.0, rad_base=12.5,   # tall pad: the radar face sits in front of the camera lens and IR lamps so they stay out of its +-60 deg beam
+   
     rad_pocket=(22.7, 16.7, 1.4), rad_relief=(19.4, 13.4, 3.4),
-    # camera: board 25 x 24 mm, screws 21 mm apart (M2 self-tapping into the slots)
+    # camera: the four M2 screws that join the IR lamp boards to the camera board (21 mm apart, two rows)
+    # are swapped for M2 x 10-12 screws that bite into the slots of the two rails
     cam_tilt=15.0, cam_top=68.0, cam_rail_len=18.0, cam_rail_w=6.0, cam_pitch=21.0, cam_base=3.0,
     cam_slot_w=1.8, cam_slot=(1.0, 17.0), cam_slot_depth=7.0,
     ffc=(18.0, 4.0, 35.0),            # ribbon cable slot: width, height, centre y
@@ -36,7 +38,7 @@ def build(h):
     p = P
     x = np.arange(-p['W'] / 2 - 2, p['W'] / 2 + 2 + h / 2, h, dtype=np.float32)[:, None, None]
     y = np.arange(-2, p['H'] + 2 + h / 2, h, dtype=np.float32)[None, :, None]
-    z = np.arange(-2, 14 + h / 2, h, dtype=np.float32)[None, None, :]
+    z = np.arange(-2, 24 + h / 2, h, dtype=np.float32)[None, None, :]
     ax = np.abs(x)
     mx = lambda *a: np.maximum.reduce(np.broadcast_arrays(*a))
     mn = lambda *a: np.minimum.reduce(np.broadcast_arrays(*a))
@@ -58,7 +60,7 @@ def build(h):
         mx(ax - pw / 2, np.abs(dv) - ph / 2, -pd - dn),                      # board pocket
         mx(ax - rw / 2, np.abs(dv) - rh / 2, -rd - dn),                      # room for parts on the back
         mx(np.sqrt((ax - pw / 2 + 0.3) ** 2 + (np.abs(dv) - ph / 2 + 0.3) ** 2) - 1.0, -pd - dn),  # corner relief so square board corners do not bind
-        mx(np.abs(x + 13.0) - 2.5, np.abs(dv) - 7.0, -pd - dn),              # wires leaving sideways
+        mx(np.abs(x + 13.0) - 2.5, np.abs(dv) - 7.0, -rd - dn),              # wires / plugs leaving sideways
         mx(np.abs(x + 9.9) - 3.0, np.abs(y - p['rad_y']) - 8.0),             # pins / plugs through to the back
     )
 
