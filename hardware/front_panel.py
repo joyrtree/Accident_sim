@@ -22,13 +22,13 @@ P = dict(
     bolt_d=3.4, bolt_x=30.0, bolt_y=5.0,  # four M3 holes, 5 mm from the edges
     # radar: LD2410C 22 x 16 mm (measured by the team: 21.91 x 15.93)
     rad_tilt=10.0, rad_y=84.0, rad_pad_w=28.0, rad_pad_h=22.0, rad_base=2.5,
-    rad_pocket=(22.4, 16.4, 1.4), rad_relief=(19.4, 13.4, 3.4),
+    rad_pocket=(22.7, 16.7, 1.4), rad_relief=(19.4, 13.4, 3.4),
     # camera: board 25 x 24 mm, screws 21 mm apart (M2 self-tapping into the slots)
     cam_tilt=15.0, cam_top=68.0, cam_rail_len=18.0, cam_rail_w=6.0, cam_pitch=21.0, cam_base=3.0,
     cam_slot_w=1.8, cam_slot=(1.0, 17.0), cam_slot_depth=7.0,
     ffc=(18.0, 4.0, 35.0),            # ribbon cable slot: width, height, centre y
     # ultrasonic: HC-SR04, cans 16 mm, 26 mm apart
-    us_y=16.0, us_d=16.5, us_pitch=26.0, us_window=(13.0, 18.0),
+    us_y=16.0, us_d=16.6, us_pitch=26.0, us_window=(13.0, 18.0),
 )
 
 
@@ -57,6 +57,7 @@ def build(h):
     cut_radar = mn(
         mx(ax - pw / 2, np.abs(dv) - ph / 2, -pd - dn),                      # board pocket
         mx(ax - rw / 2, np.abs(dv) - rh / 2, -rd - dn),                      # room for parts on the back
+        mx(np.sqrt((ax - pw / 2 + 0.3) ** 2 + (np.abs(dv) - ph / 2 + 0.3) ** 2) - 1.0, -pd - dn),  # corner relief so square board corners do not bind
         mx(np.abs(x + 13.0) - 2.5, np.abs(dv) - 7.0, -pd - dn),              # wires leaving sideways
         mx(np.abs(x + 9.9) - 3.0, np.abs(y - p['rad_y']) - 8.0),             # pins / plugs through to the back
     )
