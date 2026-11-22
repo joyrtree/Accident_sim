@@ -68,6 +68,53 @@ CAM_SVG = '''<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" class
 </svg>'''
 
 
+BASIS = """
+<h2 class="pb">3. 설계 근거: 시뮬레이션과 계산 결과</h2>
+<p>배치와 각도는 감으로 정하지 않고 아래 두 결과를 근거로 정했어요. 무엇으로 확인했고 무엇은 아직인지도 같이 적어요.</p>
+<table><tr><th>근거</th><th>방법</th><th>상태</th></tr>
+<tr><td>가. 2D 주행 시뮬레이션</td><td>주차된 차 사이에서 사람이 나오는 상황 1,818건을 계산 (sim2d, doc2test)</td><td>완료</td></tr>
+<tr><td>나. 빔 형상 계산</td><td>센서 높이·고개 각도·빔 폭으로 사람과 바닥이 빔에 드는 범위를 계산 (radar_stand, slider.html)</td><td>완료</td></tr>
+<tr><td>다. Gazebo 3D</td><td>선배 맵에서 키보드 주행, 걷는 사람, 레이더 판독까지 실행</td><td>높이·각도 조합 실험은 아직 안 돌림</td></tr>
+<tr><td>라. 실물 측정</td><td>실제 레이더로 바닥 반사와 감지 거리 측정</td><td>아직 안 함</td></tr></table>
+
+<h3>3-1. 2D 주행 시뮬레이션에서 나온 것</h3>
+<table><tr><th>설계</th><th>내용</th><th>정면 충돌이 난 속도 조합 (35개 중)</th></tr>
+<tr><td>A</td><td>전방 레이더(좌우 ±60°), 남은 시간 2.5초 규칙</td><td>26</td></tr>
+<tr><td>B</td><td>옆을 보는 센서 추가 (가정)</td><td>14</td></tr>
+<tr><td>C</td><td>B + 1.5 m 안이면 무조건 정지</td><td>2</td></tr></table>
+<p>충돌 코스에 있는 사람은 로봇에서 보이는 각도가 변하지 않아요. 사람 속도 <i>v<sub>p</sub></i>, 로봇 속도 <i>v<sub>r</sub></i>일 때:</p>
+<div class="eq"><math display="block"><mi>tan</mi><mi>θ</mi><mo>=</mo><mfrac><msub><mi>v</mi><mi>p</mi></msub><msub><mi>v</mi><mi>r</mi></msub></mfrac></math></div>
+<p>그래서 좌우 ±60° 레이더에는 <i>v<sub>r</sub></i> &gt; 0.58 <i>v<sub>p</sub></i>일 때만 사람이 들어와요. 로봇이 느릴수록 사람이 빔 밖에 있어요.</p>
+<table><tr><th>시뮬레이션 결과</th><th>앞판 설계에 반영한 것</th></tr>
+<tr><td>충돌 원인이 좌우 시야각이었음</td><td>레이더의 좌우 ±60°를 하나도 가리지 않게 했어요. 레이더를 맨 위 가운데에 두고, 받침을 12.5 mm 높여 카메라 렌즈와 LED 통을 빔 밖으로 뺐어요.</td></tr>
+<tr><td>"1.5 m 안이면 정지" 규칙이 충돌 조합을 14에서 2로 줄임</td><td>1.5 m 거리에서 사람이 빔에 확실히 들어오는지를 각도 선정 기준으로 삼았어요 (3-2).</td></tr>
+<tr><td>옆 센서(설계 B, C)는 가정이었음</td><td>이 앞판은 전방만 봐요. 옆에서 나오는 사람 감지는 이 설계로 해결되지 않은 남은 문제예요.</td></tr></table>
+
+<h3>3-2. 빔 형상 계산에서 나온 것</h3>
+<p>레이더 높이 0.15 m, 사람 키 165 cm로 계산했어요. 레이더의 세로 빔 폭은 확인이 안 돼서 좁은 경우(±30° 가정)와 설명서 값(±60°) 두 가지로 냈어요.</p>
+<table><tr><th rowspan="2">레이더 고개 각도</th><th colspan="3">세로 빔 ±30° (가정)</th><th colspan="3">세로 빔 ±60° (설명서)</th></tr>
+<tr><th>바닥이 빔에 드는 거리</th><th>몸 절반이 빔에 드는 거리</th><th>1.5 m에서 몸이 빔에 든 비율</th><th>바닥</th><th>몸 절반</th><th>1.5 m 비율</th></tr>
+<tr><td>0°</td><td>0.26 m부터</td><td>1.17 m부터</td><td>62%</td><td>0.09 m</td><td>0.39 m</td><td>100%</td></tr>
+<tr><td>10° (앞판에 넣은 값)</td><td>0.41 m부터</td><td>0.81 m부터</td><td>85%</td><td>0.13 m</td><td>0.25 m</td><td>100%</td></tr>
+<tr><td>25° (거치대 15° 홈)</td><td>1.71 m부터</td><td>0.55 m부터</td><td>99%</td><td>0.21 m</td><td>0.07 m</td><td>100%</td></tr></table>
+<ul><li><b>사람 감지는 어느 각도에서도 돼요.</b> 1.5 m에서 몸의 62~100%가 빔 안이에요. 각도가 사람 감지를 좌우하지는 않아요.</li>
+<li><b>각도가 바꾸는 것은 바닥이에요.</b> 빔이 좁다면 고개를 들수록 바닥이 빔에서 멀어져요 (0.26 → 0.41 → 1.71 m). 빔이 설명서대로 넓다면 어느 각도든 바닥이 빔 안이에요.</li>
+<li>어느 쪽인지는 계산으로 못 정해요. 그래서 <b>각도를 고정하지 않고 거치대로 바꿀 수 있게</b> 만들었어요. 실물로 재면서 맞추기 위해서예요.</li></ul>
+<table><tr><th>센서</th><th>계산 결과</th><th>설계에 반영한 것</th></tr>
+<tr><td>카메라 (세로 ±24° 가정)</td><td>15°: 머리가 1.8 m부터 찍힘, 바닥은 0.9 m 앞부터 보임<br>30°: 머리가 1.1 m부터 찍힘, 바닥은 안 보임</td><td>앞판에 15°를 넣고, 거치대로 30°까지 올릴 수 있게 했어요.</td></tr>
+<tr><td>초음파 (약 ±15°)</td><td>0°, 15°: 1 m 앞에서 바닥 높이까지 봄<br>30°: 1 m 앞에서 높이 0.42 m 아래를 못 봄</td><td>앞판에서 0°로 두고, 거치대 권장 각도를 15° 이하로 잡았어요.</td></tr></table>
+<div class="note"><b>이 계산이 말해 주지 않는 것.</b> 빔 안에 들어왔다고 실제 센서가 잡는다는 뜻은 아니에요. 실제 레이더가 바닥 반사를 사람으로 읽는지, 카메라 화각이 실제로 몇 도인지는 실물로 재야 해요. Gazebo에서 높이·각도 조합을 돌리는 실험(radar_stand/sweep.py)도 만들어만 두고 아직 실행하지 않았어요.</div>
+"""
+
+
+def renumber(body):
+    import re
+    for n in range(11, 2, -1):
+        body = re.sub(r'(<h2(?: class="pb")?>)%d\. ' % n, r'\g<1>%d. ' % (n + 1), body)
+    body = re.sub(r'<h3>4-(\d)\.', r'<h3>5-\1.', body)
+    return body
+
+
 def notch_fig(path):
     import numpy as np
     import matplotlib
@@ -88,10 +135,10 @@ def notch_fig(path):
     plt.tight_layout(); plt.savefig(path, dpi=130); plt.close(fig)
 
 
-def html():
+def _html_raw():
     rows = ''.join(f'<tr><td>{a}°</td><td>{-rs.pin_at(a)[0]:.1f}</td><td>{rs.pin_at(a)[1]:.1f}</td>'
                    f'<td>{15 + a}°</td><td>{10 + a}°</td><td>{a}°</td></tr>' for a in rs.LEANS)
-    return f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>앞단 센서판과 거치대 조립 설명서</title>
+    return f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>앞단 센서판과 거치대 설계 보고서</title>
 <style>
 @page {{ size: A4; margin: 16mm 15mm 16mm 15mm; }}
 body {{ font-family: "Noto Sans CJK KR", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #1b232c; }}
@@ -112,10 +159,10 @@ math {{ font-size: 12pt; }} .eq {{ text-align: center; margin: 2mm 0; }}
 section {{ break-inside: auto; }} .pb {{ break-before: page; }}
 </style></head><body>
 
-<h1>앞단 센서판과 거치대 조립 설명서</h1>
+<h1>앞단 센서판과 거치대 설계 보고서</h1>
 <p class="sub">순찰 로봇 앞단 (레이더 · 카메라 · 초음파) · 2026-11-22 기준 · 단위 mm</p>
 
-<div class="ok"><b>한 줄 요약.</b> 이미 뽑은 앞판에 센서 3개를 달고, 팔 2개로 거치대 받침에 매달아요. 받침 아래 톱니 홈 7개 중 어디에 핀을 걸치느냐로 각도를 0~30° 사이에서 5° 단위로 바꿔요.</div>
+<div class="ok"><b>한 줄 요약.</b> 이미 뽑은 앞판에 센서 3개를 달고, 팔 2개로 거치대 받침에 매달아요. 받침 아래 톱니 홈 7개 중 어디에 핀을 걸치느냐로 각도를 0~30° 사이에서 5° 단위로 바꿔요. 센서 배치와 각도는 2D 주행 시뮬레이션(1,818건)과 빔 형상 계산 결과를 근거로 정했어요 (3장). Gazebo 3D와 실물로는 아직 확인하지 않았어요.</div>
 
 <h2>1. 구성품</h2>
 <table><tr><th>부품</th><th>파일</th><th>수량</th><th>상태</th><th>크기</th></tr>
@@ -141,7 +188,8 @@ section {{ break-inside: auto; }} .pb {{ break-before: page; }}
 <li>카메라 나사 구멍 가로 간격 약 21, 세로 간격 약 13: 팀이 보낸 정면 사진에서 읽은 값 (오차 ±1).</li>
 <li>레이더 감지 각도 ±60°, 최대 5 m: LD2410C 설명서.</li></ul>
 
-<h2 class="pb">3. 앞판 배치</h2>
+@@BASIS@@
+<h2>3. 앞판 배치</h2>
 {panel_svg()}
 <p class="cap">앞에서 본 앞판. 주황색은 앞으로 솟은 받침, 흰색은 뚫린 구멍이에요.</p>
 <img class="fig" src="../front_panel_preview.png">
@@ -186,8 +234,8 @@ section {{ break-inside: auto; }} .pb {{ break-before: page; }}
 <p>레이더 높이 <i>h</i>, 세로 빔 반각 <i>β</i>일 때 바닥이 빔에 들어오기 시작하는 거리:</p>
 <div class="eq"><math display="block"><msub><mi>d</mi><mtext>바닥</mtext></msub><mo>=</mo><mfrac><mi>h</mi><mrow><mi>tan</mi><mo>(</mo><mi>β</mi><mo>−</mo><mi>θ</mi><mo>)</mo></mrow></mfrac></math></div>
 <table><tr><th>카메라 최종 각도</th><th>165 cm 사람 머리가 찍히기 시작하는 거리</th></tr>
-<tr><td>15° (거치대 0°)</td><td>약 1.9 m부터</td></tr><tr><td>30° (거치대 15°)</td><td>약 1.1 m부터</td></tr></table>
-<p class="cap">카메라 높이 0.15 m, 세로 화각 ±24°로 가정한 계산이에요. 실제 화각은 확인이 필요해요.</p>
+<tr><td>15° (거치대 0°)</td><td>약 1.8 m부터</td></tr><tr><td>30° (거치대 15°)</td><td>약 1.1 m부터</td></tr></table>
+<p class="cap">카메라 높이 0.15 m, 세로 화각 ±24°로 가정한 계산이에요. 실제 화각은 확인이 필요해요. 계산 결과 전체는 3-2에 있어요.</p>
 
 <h2 class="pb">7. 거치대</h2>
 <img class="fig" src="../rack/preview.png">
@@ -239,6 +287,10 @@ section {{ break-inside: auto; }} .pb {{ break-before: page; }}
 <tr><td>2_alternatives</td><td>요크 거치대, 핀·홈·버팀대 3안, 75° 고정 받침. 지금은 안 써요</td></tr>
 <tr><td>3_source</td><td>치수를 바꿔 다시 만드는 파이썬 스크립트. 맨 위 숫자만 고치면 돼요</td></tr></table>
 </body></html>'''
+
+
+def html():
+    return renumber(_html_raw()).replace('@@BASIS@@', BASIS)
 
 
 def main():
