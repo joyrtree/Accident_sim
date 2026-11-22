@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앞단 센서 각도 조절 브래킷</title>
+<style>
+/* layout: 3D view on the left, tilt sliders and dimensions on the right; stacks on a phone */
+:root{
+  --bg:#eef1f4; --surface:#fbfcfd; --ink:#16212c; --muted:#5d6b78; --line:#cfd6dd;
+  --accent:#0f7f8c; --ear:#d9822b; --pin:#c8323c; --view:#dfe5ea;
+  --sans:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161c; --surface:#18212a; --ink:#e6ecf1; --muted:#93a1ae; --line:#2e3b47;
+    --accent:#4cc3cf; --ear:#eda25a; --pin:#ef6b73; --view:#222d37; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18212a; --ink:#e6ecf1; --muted:#93a1ae; --line:#2e3b47;
+  --accent:#4cc3cf; --ear:#eda25a; --pin:#ef6b73; --view:#222d37; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;padding:24px 16px 40px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:26px;line-height:1.25;margin:0;font-weight:700;text-wrap:balance}
+.lede{margin:4px 0 0;color:var(--muted);max-width:64ch}
+.grid{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.stage{position:relative;padding:0;overflow:hidden;background:var(--view)}
+canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.tag{position:absolute;transform:translate(10px,-50%);font-size:13.5px;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 7px;pointer-events:none;white-space:nowrap}
+.bar{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.hint{position:absolute;right:12px;top:10px;font-size:13px;color:var(--muted)}
+button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.side{display:flex;flex-direction:column;gap:18px}
+.controls{display:flex;flex-direction:column;gap:18px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.ctl output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:19px;color:var(--accent);font-weight:600}
+.ctl small{display:block;color:var(--muted);font-size:13.5px;font-family:var(--mono)}
+input[type=range]{width:100%;margin:6px 0 2px;accent-color:var(--accent);height:28px}
+.sub{font-size:13.5px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-bottom:8px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14.5px}
+.sw{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{padding-right:12px}
+td:last-child{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;width:46%}
+.note{color:var(--muted);font-size:14.5px;max-width:75ch;margin:0}
+.note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>앞단 센서를 5° 단위로 꽂아서 고정하는 브래킷</h1>
+    <p class="lede">센서마다 브래킷이 따로 있어요. 볼트 하나를 축으로 돌리고, 빨간 핀을 구멍에 꽂아 각도를 잠가요. 슬라이더를 움직이면 센서가 기울고 핀이 다음 구멍으로 옮겨 가요.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel stage" aria-label="3D 보기">
+      <canvas id="gl"></canvas>
+      <div id="tags"></div>
+      <div class="hint">끌어서 돌리기 · 휠로 확대</div>
+      <div class="bar">
+        <button type="button" data-view="all" aria-pressed="true">전체</button>
+        <button type="button" data-view="side" aria-pressed="false">옆에서</button>
+        <button type="button" data-view="zoom" aria-pressed="false">브래킷 확대</button>
+        <button type="button" id="beamBtn" aria-pressed="true">위아래로 보는 범위</button>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel controls" aria-label="각도">
+        <div class="ctl">
+          <label for="tCam">카메라 고개 <output id="oCam"></output></label>
+          <input type="range" id="tCam" min="0" max="30" step="5" value="20">
+          <small id="pCam"></small>
+        </div>
+        <div class="ctl">
+          <label for="tRad">레이더 고개 <output id="oRad"></output></label>
+          <input type="range" id="tRad" min="0" max="30" step="5" value="10">
+          <small id="pRad"></small>
+        </div>
+        <div class="ctl">
+          <label for="tUs">초음파 고개 <output id="oUs"></output></label>
+          <input type="range" id="tUs" min="0" max="30" step="5" value="5">
+          <small id="pUs"></small>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="sub">색으로 보는 부품</div>
+        <div class="legend">
+          <span class="sw" style="background:#d9822b"></span><span>귀(고정). 샷시 앞판에 볼트로 달아요</span>
+          <span class="sw" style="background:#2f9aa6"></span><span>받침(회전). 센서가 여기 붙어요</span>
+          <span class="sw" style="background:#c8323c"></span><span>잠금 핀. 뽑아서 다른 구멍에 꽂아요</span>
+          <span class="sw" style="background:#b8c0c8"></span><span>축 볼트. 받침이 이걸 중심으로 돌아요</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="sub">Fusion 360에 그릴 때 치수 (제안값)</div>
+        <table>
+          <tr><td>축 구멍, 핀 구멍</td><td>Ø3.2 mm (M3)</td></tr>
+          <tr><td>축에서 핀 구멍까지</td><td>30 mm</td></tr>
+          <tr><td>귀의 핀 구멍</td><td>0·10·20·30·40° 5개</td></tr>
+          <tr><td>받침 팔의 구멍</td><td>A 0°, B 15° 2개</td></tr>
+          <tr><td>귀 두께, 팔 두께</td><td>3 mm</td></tr>
+          <tr><td>귀 크기 (옆에서)</td><td>43 × 32 mm</td></tr>
+          <tr><td>안쪽 폭 (센서 폭 + 여유)</td><td>카메라 34 / 레이더 44 / 초음파 54 mm</td></tr>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <p class="note"><b>구멍을 5° 간격으로 뚫지 않는 이유.</b> 반지름 30 mm에서 5° 간격이면 구멍 사이가 2.6 mm라 Ø3.2 구멍끼리 겹쳐요. 그래서 귀에는 10° 간격으로 뚫고, 받침 팔에 구멍을 두 개(A, B) 내요. A에 꽂으면 0·10·20·30°, B에 꽂으면 5·15·25°가 돼요. 그림은 개념을 보여 주는 모형이에요. 센서 크기와 폭은 실제 부품을 재서 맞춰야 해요.</p>
+</div>
+
+<script>
+(function(){
+  var canvas = document.getElementById('gl');
+  var gl = canvas.getContext('webgl', { antialias: true });
+  if (!gl){
+    canvas.insertAdjacentHTML('afterend', '<p style="padding:18px">이 브라우저에서는 3D 보기를 켤 수 없어요. 다른 브라우저로 열어 주세요.</p>');
+    return;
+  }
+  var D = Math.PI / 180;
+
+  // ---------- shaders ----------
+  function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER,
+    'attribute vec3 p;attribute vec3 n;attribute vec4 c;uniform mat4 m;varying vec3 vp;varying vec3 vn;varying vec4 vc;' +
+    'void main(){vp=p;vn=n;vc=c;gl_Position=m*vec4(p,1.0);}'));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER,
+    'precision mediump float;uniform vec3 eye;varying vec3 vp;varying vec3 vn;varying vec4 vc;' +
+    'void main(){vec3 n=normalize(vn);vec3 v=normalize(eye-vp);if(dot(n,v)<0.0)n=-n;' +
+    'float d=max(dot(n,normalize(vec3(0.35,-0.45,0.82))),0.0);float k=0.50+0.42*d+0.10*max(dot(n,v),0.0);' +
+    'gl_FragColor=vec4(vc.rgb*k,vc.a);}'));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  var aP = gl.getAttribLocation(prog, 'p'), aN = gl.getAttribLocation(prog, 'n'), aC = gl.getAttribLocation(prog, 'c');
+  var uM = gl.getUniformLocation(prog, 'm'), uE = gl.getUniformLocation(prog, 'eye');
+  var buf = gl.createBuffer();
+
+  // ---------- mesh building (all in mm, z up, x forward) ----------
+  var solid, clear;
+  function tri(out, a, b, c, col){
+    var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2], vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+    var nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+    [a, b, c].forEach(function(q){ out.push(q[0], q[1], q[2], nx, ny, nz, col[0], col[1], col[2], col[3]); });
+  }
+  function quad(out, a, b, c, d, col){ tri(out, a, b, c, col); tri(out, a, c, d, col); }
+  var ID = function(q){ return q; };
+  function box(cx, cy, cz, sx, sy, sz, col, f, out){
+    f = f || ID; out = out || solid;
+    var x = sx/2, y = sy/2, z = sz/2, v = [];
+    for (var i = 0; i < 8; i++) v.push(f([cx + (i&1 ? x : -x), cy + (i&2 ? y : -y), cz + (i&4 ? z : -z)]));
+    [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]].forEach(function(q){ quad(out, v[q[0]], v[q[1]], v[q[2]], v[q[3]], col); });
+  }
+  function cyl(p0, p1, r, col, f, out){
+    f = f || ID; out = out || solid;
+    var ax = [p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]];
+    var ref = Math.abs(ax[2]) > Math.abs(ax[0]) + Math.abs(ax[1]) ? [1,0,0] : [0,0,1];
+    var u = norm(cross(ax, ref)), w = norm(cross(ax, u)), N = 22, ring0 = [], ring1 = [];
+    for (var i = 0; i <= N; i++){
+      var a = 2*Math.PI*i/N, c = Math.cos(a)*r, s = Math.sin(a)*r;
+      var o = [u[0]*c + w[0]*s, u[1]*c + w[1]*s, u[2]*c + w[2]*s];
+      ring0.push(f([p0[0]+o[0], p0[1]+o[1], p0[2]+o[2]])); ring1.push(f([p1[0]+o[0], p1[1]+o[1], p1[2]+o[2]]));
+    }
+    var c0 = f(p0), c1 = f(p1);
+    for (i = 0; i < N; i++){
+      quad(out, ring0[i], ring0[i+1], ring1[i+1], ring1[i], col);
+      tri(out, c0, ring0[i], ring0[i+1], col); tri(out, c1, ring1[i], ring1[i+1], col);
+    }
+  }
+  function cross(a, b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+  function norm(a){ var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+
+  var C = {
+    chassis:[0.62,0.66,0.70,1], wheel:[0.20,0.23,0.27,1], panel:[0.74,0.78,0.82,1], slot:[0.30,0.34,0.38,1],
+    ear:[0.85,0.51,0.17,1], cradle:[0.18,0.60,0.65,1], pin:[0.78,0.20,0.24,1], bolt:[0.72,0.75,0.78,1],
+    hole:[0.13,0.15,0.18,1], pcbG:[0.16,0.45,0.28,1], pcbB:[0.17,0.33,0.62,1], lens:[0.08,0.09,0.11,1],
+    can:[0.80,0.82,0.84,1], ground:[0.80,0.83,0.86,1]
+  };
+  var PX = 134, R = 30;
+  var SENS = [
+    { id:'Cam', name:'카메라', z:172, w:34, hv:24.4, hh:31.1, beam:[0.90,0.62,0.10,0.34] },
+    { id:'Rad', name:'레이더', z:122, w:44, hv:30,   hh:60,   beam:[0.10,0.55,0.62,0.30] },
+    { id:'Us',  name:'초음파', z:74,  w:54, hv:7.5,  hh:7.5,  beam:[0.45,0.35,0.80,0.36] }
+  ];
+  var showBeam = true;
+
+  function build(){
+    solid = []; clear = [];
+    // ground, chassis, wheels, front panel with height slots
+    box(60, 0, -1, 520, 420, 2, C.ground);
+    box(0, 0, 42, 180, 140, 4, C.chassis);
+    cyl([-40, 74, 33], [-40, 92, 33], 33, C.wheel); cyl([-40, -74, 33], [-40, -92, 33], 33, C.wheel);
+    cyl([60, 0, 14], [60, 0, 40], 7, C.wheel);
+    box(92, 0, 122, 4, 70, 160, C.panel);
+    box(94.3, 22, 122, 0.6, 4, 140, C.slot); box(94.3, -22, 122, 0.6, 4, 140, C.slot);
+
+    SENS.forEach(function(s){
+      var th = +document.getElementById('t' + s.id).value, pz = s.z, w = s.w;
+      var rot = function(q){ // tilt up by th about the pivot axis (y through PX, pz)
+        var x = q[0]-PX, z = q[2]-pz, c = Math.cos(th*D), sn = Math.sin(th*D);
+        return [PX + x*c - z*sn, q[1], pz + x*sn + z*c];
+      };
+      var yE = w/2 + 1.5, yA = w/2 - 1.7;
+      // fixed part: base against the panel and two ears with five pin holes each
+      box(PX - 38, 0, pz - 9, 4, w + 6, 32, C.ear);
+      [yE, -yE].forEach(function(y){
+        box(PX - 14.5, y, pz - 9, 43, 3, 32, C.ear);
+        for (var a = 0; a <= 40; a += 10){
+          var hx = PX - R*Math.cos(a*D), hz = pz - R*Math.sin(a*D);
+          cyl([hx, y - 1.7, hz], [hx, y + 1.7, hz], 1.6, C.hole);
+        }
+      });
+      // moving part: two arms, front plate, sensor
+      [yA, -yA].forEach(function(y){
+        box(PX - 14, y, pz - 4, 40, 3, 16, C.cradle, rot);
+        [0, 15].forEach(function(b){
+          var hx = PX - R*Math.cos(b*D), hz = pz - R*Math.sin(b*D);
+          cyl([hx, y - 1.7, hz], [hx, y + 1.7, hz], 1.6, C.hole, rot);
+        });
+      });
+      box(PX + 4.5, 0, pz, 3, w - 0.6, 30, C.cradle, rot);
+      if (s.id === 'Cam'){
+        box(PX + 6.8, 0, pz, 1.6, 25, 24, C.pcbG, rot);
+        cyl([PX + 7.6, 0, pz], [PX + 14, 0, pz], 4.2, C.lens, rot);
+      } else if (s.id === 'Rad'){
+        box(PX + 6.8, 0, pz, 1.6, 35, 8, C.pcbB, rot);
+        box(PX + 7.9, 9, pz, 0.6, 10, 5, C.can, rot);
+      } else {
+        box(PX + 6.8, 0, pz, 1.6, 45, 20, C.pcbB, rot);
+        cyl([PX + 7.6, 13, pz], [PX + 19, 13, pz], 8, C.can, rot);
+        cyl([PX + 7.6, -13, pz], [PX + 19, -13, pz], 8, C.can, rot);
+      }
+      // pivot bolt and locking pin
+      cyl([PX, -yE - 4, pz], [PX, yE + 4, pz], 1.5, C.bolt);
+      var armB = (th % 10 !== 0), ear = armB ? th + 15 : th;
+      var qx = PX - R*Math.cos(ear*D), qz = pz - R*Math.sin(ear*D);
+      cyl([qx, -yE - 5, qz], [qx, yE + 5, qz], 1.45, C.pin);
+      cyl([qx, yE + 5, qz], [qx, yE + 7.5, qz], 3, C.pin);
+      document.getElementById('o' + s.id).textContent = th + '°';
+      document.getElementById('p' + s.id).textContent = '핀: 팔 구멍 ' + (armB ? 'B' : 'A') + ' → 귀 구멍 ' + ear + '°';
+      // viewing direction
+      if (showBeam){
+        var Lb = 170, ty = 9, tz = Math.tan(s.hv*D)*Lb, o = rot([PX + 8, 0, pz]);
+        var k = [[1,1],[-1,1],[-1,-1],[1,-1]].map(function(e){ return rot([PX + 8 + Lb, e[0]*ty, pz + e[1]*tz]); });
+        for (var i = 0; i < 4; i++) tri(clear, o, k[i], k[(i+1)%4], s.beam);
+      }
+      s.tagAt = rot([PX + 16, s.w/2 + 6, pz]);
+    });
+  }
+
+  // ---------- camera ----------
+  var cam = { yaw: -52, pitch: 20, dist: 620, tx: 70, ty: 0, tz: 95 };
+  var VIEWS = {
+    all:  { yaw: -52, pitch: 20, dist: 620, tx: 70,  ty: 0, tz: 95 },
+    side: { yaw: -90, pitch: 2,  dist: 520, tx: 120, ty: 0, tz: 115 },
+    zoom: { yaw: -64, pitch: 12, dist: 250, tx: 124, ty: 0, tz: 122 }
+  };
+  function mul(a, b){ var o = new Float32Array(16);
+    for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++){ var s = 0; for (var k = 0; k < 4; k++) s += a[k*4+r]*b[c*4+k]; o[c*4+r] = s; } return o; }
+  var MVP, EYE;
+  function matrices(){
+    var cy = Math.cos(cam.yaw*D), sy = Math.sin(cam.yaw*D), cp = Math.cos(cam.pitch*D), sp = Math.sin(cam.pitch*D);
+    var eye = [cam.tx + cam.dist*cp*cy, cam.ty + cam.dist*cp*sy, cam.tz + cam.dist*sp];
+    var f = norm([cam.tx-eye[0], cam.ty-eye[1], cam.tz-eye[2]]), s = norm(cross(f, [0,0,1])), u = cross(s, f);
+    var V = new Float32Array([s[0],u[0],-f[0],0, s[1],u[1],-f[1],0, s[2],u[2],-f[2],0,
+      -(s[0]*eye[0]+s[1]*eye[1]+s[2]*eye[2]), -(u[0]*eye[0]+u[1]*eye[1]+u[2]*eye[2]), f[0]*eye[0]+f[1]*eye[1]+f[2]*eye[2], 1]);
+    var asp = canvas.width / canvas.height, t = 1/Math.tan(17*D), n = 20, fr = 5000;
+    var P = new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(fr+n)/(n-fr),-1, 0,0,2*fr*n/(n-fr),0]);
+    MVP = mul(P, V); EYE = eye;
+  }
+  function draw(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth*dpr), h = Math.round(canvas.clientHeight*dpr);
+    if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    var bg = getComputedStyle(document.documentElement).getPropertyValue('--view').trim().match(/[0-9a-f]{2}/gi) || ['df','e5','ea'];
+    gl.clearColor(parseInt(bg[0],16)/255, parseInt(bg[1],16)/255, parseInt(bg[2],16)/255, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    matrices();
+    gl.uniformMatrix4fv(uM, false, MVP); gl.uniform3fv(uE, EYE);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aN); gl.enableVertexAttribArray(aC);
+    function pass(data){
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 40, 0);
+      gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 40, 12);
+      gl.vertexAttribPointer(aC, 4, gl.FLOAT, false, 40, 24);
+      gl.drawArrays(gl.TRIANGLES, 0, data.length / 10);
+    }
+    gl.disable(gl.BLEND); gl.depthMask(true); pass(solid);
+    if (clear.length){ gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); pass(clear); gl.depthMask(true); }
+    // labels
+    var html = '';
+    SENS.forEach(function(s){
+      var q = s.tagAt, x = MVP[0]*q[0]+MVP[4]*q[1]+MVP[8]*q[2]+MVP[12], y = MVP[1]*q[0]+MVP[5]*q[1]+MVP[9]*q[2]+MVP[13],
+          ww = MVP[3]*q[0]+MVP[7]*q[1]+MVP[11]*q[2]+MVP[15];
+      if (ww <= 0) return;
+      html += '<span class="tag" style="left:' + ((x/ww*0.5+0.5)*100).toFixed(2) + '%;top:' + ((1-(y/ww*0.5+0.5))*100).toFixed(2) + '%">' + s.name + '</span>';
+    });
+    document.getElementById('tags').innerHTML = html;
+  }
+  function refresh(){ build(); draw(); }
+
+  // ---------- input ----------
+  ['tCam', 'tRad', 'tUs'].forEach(function(id){ document.getElementById(id).addEventListener('input', refresh); });
+  var drag = null;
+  canvas.addEventListener('pointerdown', function(e){ drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    cam.yaw -= (e.clientX - drag[0]) * 0.4; cam.pitch = Math.max(-5, Math.min(85, cam.pitch + (e.clientY - drag[1]) * 0.3));
+    drag = [e.clientX, e.clientY]; draw();
+  });
+  canvas.addEventListener('pointerup', function(){ drag = null; });
+  canvas.addEventListener('pointercancel', function(){ drag = null; });
+  canvas.addEventListener('wheel', function(e){ e.preventDefault(); cam.dist = Math.max(110, Math.min(1400, cam.dist * (e.deltaY > 0 ? 1.1 : 0.9))); draw(); }, { passive: false });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function(b){
+    b.addEventListener('click', function(){
+      var v = VIEWS[b.getAttribute('data-view')]; for (var k in v) cam[k] = v[k];
+      Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      draw();
+    });
+  });
+  document.getElementById('beamBtn').addEventListener('click', function(){
+    showBeam = !showBeam; this.setAttribute('aria-pressed', showBeam ? 'true' : 'false'); refresh();
+  });
+  window.addEventListener('resize', draw);
+  var start = (location.hash || '').replace('#', '');
+  if (VIEWS[start]){ for (var k in VIEWS[start]) cam[k] = VIEWS[start][k];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function(o){ o.setAttribute('aria-pressed', o.getAttribute('data-view') === start ? 'true' : 'false'); }); }
+  refresh();
+})();
+</script>
+</body>
+</html>
