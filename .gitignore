@@ -7,3 +7,4 @@ third_party/
 hardware/dist/*.zip
 hardware/dist/guide.html
 hardware/__pycache__/
+hardware/dist/report.html
