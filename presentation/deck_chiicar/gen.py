@@ -328,7 +328,75 @@ S['career'] = S['career'].replace('<h3>AI 안전 시스템이 만들어지는 �
     '<p class="small">전공 공부를 하면서 두 분야의 시야를 함께 넓힌다</p>', '<p class="small">전공 공부와 함께 시야를 넓힌다</p>').replace(
     '<p class="small">우리 로봇에서 시뮬레이션과 실측을 맞춰 보는 것부터</p>', '<p class="small">시뮬레이션과 실측을 맞춰 보는 것부터</p>')
 
-ORDER = ['cover', 'team', 'before', 'sentence', 'ureka', 'sfotech', 'booths', 'voices1', 'voices2', 'eyes', 'changed', 'career', 'close']
+
+S['future'] = """<section id="future" class="mint" data-transition="fade">
+<p class="eyebrow">이 전시가 우리 진로에 남긴 것</p>
+<h2>‘언젠가’였던 미래가, 여기서는 ‘지금’이었습니다</h2>
+<div class="row" style="gap:22px">
+<div class="card grow"><p class="chip">전시장에서 본 미래</p><h3>가상에서 먼저 만드는 자동차</h3><p class="body">그래서 우리는,<br><b>그 가상을 믿을 수 있게 만드는 사람</b></p></div>
+<div class="card grow"><p class="chip">전시장에서 본 미래</p><h3>AI가 사람을 지키는 현장</h3><p class="body">그래서 우리는,<br><b>그 AI의 판단을 설계하는 사람</b></p></div>
+<div class="card grow"><p class="chip">전시장에서 본 미래</p><h3>소프트웨어로 정의되는 자동차</h3><p class="body">그래서 우리는,<br><b>하드웨어와 소프트웨어를 함께 아는 사람</b></p></div>
+</div>
+<div class="card-y" style="padding:40px 52px; gap:16px"><h3 style="font-size:50px; line-height:1.4">막연했던 ‘자동차 쪽으로 가고 싶다’가,<br>‘이 일을 하고 싶다’로 바뀌었습니다.</h3><p class="body">진로를 정해 준 것은 설명이 아니라 직접 본 장면이었습니다. 우리가 졸업할 때 일하게 될 현장을, 먼저 걷고 왔습니다.</p></div>
+<aside>(30초) 이 전시가 저희 진로에 남긴 것을 말씀드리고 싶습니다. 수업에서 ‘언젠가’라고 배운 기술이, 여기서는 이미 ‘지금’이었습니다. 가상에서 먼저 만드는 자동차, AI가 사람을 지키는 현장, 소프트웨어로 정의되는 자동차. 저희가 졸업할 때 일하게 될 현장을 먼저 걷고 온 셈입니다. 그래서 막연했던 ‘자동차 쪽으로 가고 싶다’가, 각자 ‘이 일을 하고 싶다’로 바뀌었습니다. 진로를 정해 준 것은 설명이 아니라 직접 본 장면이었습니다.</aside>
+</section>"""
+
+S['close'] = S['close'].replace('<aside>(10초) 만들기 전에 다 알 수는 없었습니다. 그래도 무엇을 물어야 하는지는 알게 됐습니다. 작고 서툰 팀이 조금 자라서 돌아갑니다. 감사합니다.</aside>',
+    '<aside>(15초) 만들기 전에 다 알 수는 없었습니다. 그래도 무엇을 물어야 하는지는 알게 됐습니다. 몇 년 뒤에는 저희가 이 전시장에, 관람객이 아니라 만든 사람으로 서 있고 싶습니다. 작고 서툰 팀이 조금 자라서 돌아갑니다. 감사합니다.</aside>')
+assert '(15초)' in S['close']
+
+B_NAVY = dict(map='a2fc7e9347a287d36ab5282e9530839b', sim='f229066eaf189adc23a9bf3494d05208',
+              ureka_wall='99899bc6761319428f2ae4f7c945d34e', ureka_sim='2188580dcc16ef0637cf3a3c760a01a9',
+              sfo_team='e17419ad311518ac1787e1997e023f12', sfo_cad='4c53e71bfec2ff60662d3917d19f0618',
+              sfo_machine='863216f62ed4e0c779a23f7103ff6ff4', bjd='b27d91d120058b9a77e8ad759d2b7df9',
+              camera='1b5467620c2fcd53dd9c39502c7982ee', entrance='9e5008b9c6a56a1b67dc1d6cc2d44ce2',
+              robot='e2862fb6531bf7ea4097608869bd38ca', mirror='997096e876725fc58b34558bd2a996c7')
+
+CSS_NAVY = """body { font-family: 'Noto Sans KR', Arial, sans-serif; color: #101B2D; }
+section { padding: 88px 128px 88px 128px; background: #F5F3EC; display: flex; flex-direction: column; gap: 26px; }
+section.mint { background: #E7ECF4; }
+section.leaf { background: #101B2D; color: #F5F3EC; }
+h1 { font-size: 140px; font-weight: 900; line-height: 1.12; letter-spacing: -3px; color: #101B2D; }
+.leaf h1 { color: #F5F3EC; }
+h2 { font-size: 54px; font-weight: 800; line-height: 1.24; letter-spacing: -1px; color: #101B2D; }
+.leaf h2 { color: #F5F3EC; }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.35; color: #101B2D; }
+.eyebrow { font-size: 26px; font-weight: 700; color: #C9541A; letter-spacing: 2px; }
+.leaf .eyebrow { color: #FF9A5C; }
+.lead { font-size: 38px; line-height: 1.5; color: #3A4558; }
+.leaf .lead { color: #C9D2E0; }
+.body { font-size: 32px; line-height: 1.5; color: #3A4558; }
+.small { font-size: 27px; line-height: 1.5; color: #4D586B; }
+.foot { font-size: 24px; line-height: 1.45; color: #5B6577; }
+.leaf .foot { color: #9FACC0; }
+.row { display: flex; flex-direction: row; gap: 28px; align-items: stretch; }
+.col { display: flex; flex-direction: column; gap: 18px; }
+.grow { flex: 1; }
+.spacer { flex: 1; }
+.card { background: #FFFFFF; border: 2px solid #D9DEE8; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.card-y { background: #FDE9DC; border: 2px solid #F0BFA0; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.card-g { background: #DCE6F7; border: 2px solid #B4C8EC; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.chip { font-size: 25px; font-weight: 700; background: #2A5DB8; color: #FFFFFF; padding: 6px 20px; border-radius: 999px; align-self: flex-start; }
+.chip-y { font-size: 25px; font-weight: 700; background: #C9541A; color: #FFFFFF; padding: 6px 20px; border-radius: 999px; align-self: flex-start; }
+.name { font-size: 42px; font-weight: 800; color: #101B2D; }
+.who { font-size: 25px; font-weight: 700; color: #4D586B; }
+.pic { border-radius: 20px; border: 6px solid #FFFFFF; object-fit: cover; }
+.cap { font-size: 24px; font-weight: 700; color: #2A5DB8; }
+.leaf .cap { color: #FF9A5C; }
+.slot { border: 4px dashed #9AA4B5; border-radius: 28px; background: #E9ECF1; color: #4D586B; font-size: 26px; font-weight: 700; line-height: 1.4; display: flex; align-items: center; justify-content: center; text-align: center; }
+.leaf .slot { background: #1B2A44; border-color: #9FACC0; color: #C9D2E0; }
+.fill { font-size: 26px; font-weight: 700; line-height: 1.45; color: #8A3A10; background: #FFF4EA; border: 3px dashed #C9541A; border-radius: 16px; padding: 12px 18px; }
+.bubble { background: #FFFFFF; border: 2px solid #D9DEE8; border-radius: 36px 36px 36px 10px; padding: 34px 40px; display: flex; flex-direction: column; gap: 16px; }
+.bubble-y { background: #FDE9DC; border: 2px solid #F0BFA0; border-radius: 36px 36px 10px 36px; padding: 34px 40px; display: flex; flex-direction: column; gap: 16px; }
+.quote { font-size: 34px; line-height: 1.6; color: #101B2D; }
+.mark { background: #FFD3B5; padding: 0 6px; border-radius: 8px; }
+.before { font-size: 26px; color: #6B7689; text-decoration: line-through; }
+.blob { position: absolute; }
+.strip { display: flex; flex-direction: row; gap: 24px; }
+"""
+NAVY_SWAP = {'#DDF2CC': '#DCE6F7', '#FFE98F': '#F8CDB0', '#4B7D5F': '#1B2A44', '#FFF3B0': '#FF9A5C'}
+
+ORDER = ['cover', 'team', 'before', 'sentence', 'ureka', 'sfotech', 'booths', 'voices1', 'voices2', 'eyes', 'changed', 'career', 'future', 'close']
 DECK = {
     "v": 5, "createdOnFiles": {"v": 1, "at": "2026-11-27T01:22:44Z"}, "lists": "css",
     "format": {"v": 1, "shared": ["project/deck.css"]},
@@ -336,7 +404,7 @@ DECK = {
     "sections": {
         "intro": {"description": "팀 소개, 참여 동기, 오기 전에 해 본 것", "start": "cover"},
         "expo": {"description": "전시장에서 만난 문장, 공동 부스 2곳, 각자 찾아간 부스", "start": "sentence"},
-        "learned": {"description": "팀원 소감, 전공이 달라 배운 것, 바뀐 생각, 진로", "start": "voices1"},
+        "learned": {"description": "팀원 소감, 전공이 달라 배운 것, 바뀐 생각, 진로, 이 전시가 진로에 남긴 것", "start": "voices1"},
     },
     "faces": {
         "jua": {"family": "Jua", "href": "https://fonts.googleapis.com/css2?family=Jua&display=swap"},
@@ -346,32 +414,45 @@ DECK = {
 }
 
 
-def main():
-    (ROOT / 'slides').mkdir(parents=True, exist_ok=True)
-    (ROOT / 'deck.json').write_text(json.dumps(DECK, ensure_ascii=False), encoding='utf-8')
-    (ROOT / 'deck.css').write_text(CSS, encoding='utf-8')
-    for sid in ORDER:
-        assert S[sid].count('<section') == 1 and f'id="{sid}"' in S[sid]
-        (ROOT / 'slides' / f'{sid}.html').write_text(S[sid] + '\n', encoding='utf-8')
-    head = ("<!doctype html><meta charset=utf-8><style>*{margin:0;box-sizing:border-box} "
-            "section{width:1920px;height:1080px;position:relative;overflow:hidden;margin-bottom:8px} aside{display:none} "
-            + CSS.replace("'Jua', ", "").replace("'Noto Sans KR'", "'Noto Sans CJK KR'") + "</style>")
+def build(theme, css, blobs, swap, title, faces):
+    root = HERE / 'root' / theme / 'project'
+    (root / 'slides').mkdir(parents=True, exist_ok=True)
+    deck = dict(DECK, title=title, faces=faces)
+    (root / 'deck.json').write_text(json.dumps(deck, ensure_ascii=False), encoding='utf-8')
+    (root / 'deck.css').write_text(css, encoding='utf-8')
     body = ''
     for sid in ORDER:
         h = S[sid]
+        assert h.count('<section') == 1 and f'id="{sid}"' in h
+        for a, b in swap.items():
+            h = h.replace(a, b)
+        loc = h
         for k, v in B.items():
-            h = h.replace(f'/_blob/{v}', f'img/{k}.jpg')
-        body += h + '\n'
+            h = h.replace(f'/_blob/{v}', f'/_blob/{blobs[k]}')
+            loc = loc.replace(f'/_blob/{v}', f'../img/{k}.jpg')
+        (root / 'slides' / f'{sid}.html').write_text(h + '\n', encoding='utf-8')
+        body += loc + '\n'
+    head = ("<!doctype html><meta charset=utf-8><style>*{margin:0;box-sizing:border-box} "
+            "section{width:1920px;height:1080px;position:relative;overflow:hidden;margin-bottom:8px} aside{display:none} "
+            + css.replace("'Jua', ", "").replace("'Noto Sans KR'", "'Noto Sans CJK KR'") + "</style>")
     tail = ("<script>document.title=JSON.stringify([...document.querySelectorAll('section')].map(s=>[s.id,s.scrollHeight,s.scrollWidth])"
             ".filter(a=>a[1]>1080||a[2]>1920))</script>")
-    (HERE / 'preview.html').write_text(head + body + tail, encoding='utf-8')
+    (HERE / 'prev').mkdir(exist_ok=True)
+    pv = HERE / 'prev' / f'{theme}.html'
+    pv.write_text(head + body + tail, encoding='utf-8')
     out = subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--dump-dom',
-                          'file://' + str(HERE / 'preview.html')], capture_output=True, text=True).stdout
+                          'file://' + str(pv)], capture_output=True, text=True).stdout
     i = out.find('<title>')
-    print('overflow:', out[i + 7:out.find('</title>')] if i >= 0 else 'no title')
+    print(theme, 'overflow:', out[i + 7:out.find('</title>')] if i >= 0 else 'no title')
+
+
+def main():
     import re
-    secs = sum(int(x) for x in re.findall(r'<aside>\((\d+)초\)', ''.join(S.values())))
-    print('slides:', len(ORDER), ' speaking time:', secs, 's')
+    build('chii', CSS, B, {}, DECK['title'], DECK['faces'])
+    build('navy', CSS_NAVY, B_NAVY, NAVY_SWAP, '치이CaR 팀 세미나 — 나고야에서 배운 것 (네이비 버전)',
+          {"noto-sans-kr": {"family": "Noto Sans KR", "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap"}})
+    secs = [int(x) for x in re.findall(r'<aside>\((\d+)초\)', ''.join(S[k] for k in ORDER))]
+    print('slides:', len(ORDER), ' speaking time:', sum(secs), 's', secs)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,41 @@
+body { font-family: 'Noto Sans KR', Arial, sans-serif; color: #101B2D; }
+section { padding: 88px 128px 88px 128px; background: #F5F3EC; display: flex; flex-direction: column; gap: 26px; }
+section.mint { background: #E7ECF4; }
+section.leaf { background: #101B2D; color: #F5F3EC; }
+h1 { font-size: 140px; font-weight: 900; line-height: 1.12; letter-spacing: -3px; color: #101B2D; }
+.leaf h1 { color: #F5F3EC; }
+h2 { font-size: 54px; font-weight: 800; line-height: 1.24; letter-spacing: -1px; color: #101B2D; }
+.leaf h2 { color: #F5F3EC; }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.35; color: #101B2D; }
+.eyebrow { font-size: 26px; font-weight: 700; color: #C9541A; letter-spacing: 2px; }
+.leaf .eyebrow { color: #FF9A5C; }
+.lead { font-size: 38px; line-height: 1.5; color: #3A4558; }
+.leaf .lead { color: #C9D2E0; }
+.body { font-size: 32px; line-height: 1.5; color: #3A4558; }
+.small { font-size: 27px; line-height: 1.5; color: #4D586B; }
+.foot { font-size: 24px; line-height: 1.45; color: #5B6577; }
+.leaf .foot { color: #9FACC0; }
+.row { display: flex; flex-direction: row; gap: 28px; align-items: stretch; }
+.col { display: flex; flex-direction: column; gap: 18px; }
+.grow { flex: 1; }
+.spacer { flex: 1; }
+.card { background: #FFFFFF; border: 2px solid #D9DEE8; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.card-y { background: #FDE9DC; border: 2px solid #F0BFA0; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.card-g { background: #DCE6F7; border: 2px solid #B4C8EC; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.chip { font-size: 25px; font-weight: 700; background: #2A5DB8; color: #FFFFFF; padding: 6px 20px; border-radius: 999px; align-self: flex-start; }
+.chip-y { font-size: 25px; font-weight: 700; background: #C9541A; color: #FFFFFF; padding: 6px 20px; border-radius: 999px; align-self: flex-start; }
+.name { font-size: 42px; font-weight: 800; color: #101B2D; }
+.who { font-size: 25px; font-weight: 700; color: #4D586B; }
+.pic { border-radius: 20px; border: 6px solid #FFFFFF; object-fit: cover; }
+.cap { font-size: 24px; font-weight: 700; color: #2A5DB8; }
+.leaf .cap { color: #FF9A5C; }
+.slot { border: 4px dashed #9AA4B5; border-radius: 28px; background: #E9ECF1; color: #4D586B; font-size: 26px; font-weight: 700; line-height: 1.4; display: flex; align-items: center; justify-content: center; text-align: center; }
+.leaf .slot { background: #1B2A44; border-color: #9FACC0; color: #C9D2E0; }
+.fill { font-size: 26px; font-weight: 700; line-height: 1.45; color: #8A3A10; background: #FFF4EA; border: 3px dashed #C9541A; border-radius: 16px; padding: 12px 18px; }
+.bubble { background: #FFFFFF; border: 2px solid #D9DEE8; border-radius: 36px 36px 36px 10px; padding: 34px 40px; display: flex; flex-direction: column; gap: 16px; }
+.bubble-y { background: #FDE9DC; border: 2px solid #F0BFA0; border-radius: 36px 36px 10px 36px; padding: 34px 40px; display: flex; flex-direction: column; gap: 16px; }
+.quote { font-size: 34px; line-height: 1.6; color: #101B2D; }
+.mark { background: #FFD3B5; padding: 0 6px; border-radius: 8px; }
+.before { font-size: 26px; color: #6B7689; text-decoration: line-through; }
+.blob { position: absolute; }
+.strip { display: flex; flex-direction: row; gap: 24px; }
