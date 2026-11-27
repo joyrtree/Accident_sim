@@ -11,6 +11,8 @@ h2 { font-family: 'Jua', 'Noto Sans KR', Arial, sans-serif; font-size: 58px; fon
 h3 { font-size: 36px; font-weight: 700; line-height: 1.35; color: #2B3A2E; }
 .eyebrow { font-size: 26px; font-weight: 700; color: #3F7A52; letter-spacing: 2px; }
 .leaf .eyebrow { color: #3F7A52; }
+.subtitle { font-size: 34px; line-height: 1.4; color: #3F7A52; font-weight: 500; margin-top: -14px; }
+.hook-q { font-size: 96px; font-weight: 700; line-height: 1.25; color: #2B3A2E; }
 .lead { font-size: 38px; line-height: 1.5; color: #3D4F41; }
 .leaf .lead { color: #3D4F41; }
 .body { font-size: 32px; line-height: 1.5; color: #3D4F41; }
