@@ -1,0 +1,58 @@
+{
+  "v": 5,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-11-27T01:22:44Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "jua": {
+      "family": "Jua",
+      "href": "https://fonts.googleapis.com/css2?family=Jua&display=swap"
+    },
+    "noto-sans-kr": {
+      "family": "Noto Sans KR",
+      "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+    }
+  },
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "team",
+    "hook",
+    "industry",
+    "before",
+    "sentence",
+    "booths",
+    "answer",
+    "people",
+    "close"
+  ],
+  "sections": {
+    "intro": {
+      "description": "팀 소개와 후크 질문",
+      "start": "cover"
+    },
+    "industry": {
+      "description": "과거, 현재, 미래와 우리 팀의 사전 시뮬레이션",
+      "start": "industry"
+    },
+    "expo": {
+      "description": "부스 벽 문장과 부스 탐방",
+      "start": "sentence"
+    },
+    "learned": {
+      "description": "후크 질문의 답, 팀원 소감과 진로",
+      "start": "answer"
+    }
+  },
+  "title": "치이CaR 팀 세미나 (스토리 수정본)"
+}
