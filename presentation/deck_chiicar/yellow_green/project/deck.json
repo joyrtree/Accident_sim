@@ -1,1 +1,59 @@
-{"v": 5, "createdOnFiles": {"v": 1, "at": "2026-11-27T01:22:44Z"}, "lists": "css", "format": {"v": 1, "shared": ["project/deck.css"]}, "title": "치이CaR 팀 세미나 — 나고야에서 배운 것", "cover": "cover", "order": ["cover", "hook", "team", "before", "industry", "sentence", "ureka", "sfotech", "booths", "voices", "career", "answer", "close"], "sections": {"intro": {"description": "질문으로 시작, 팀 소개, 엑스포 전날 시뮬레이션", "start": "cover"}, "industry": {"description": "산업 현황과 우리가 얻은 것", "start": "industry"}, "expo": {"description": "부스 벽 문장, 공동 부스 2곳, 개별 부스", "start": "sentence"}, "learned": {"description": "팀원 소감, 진로 계획, 처음 질문에 대한 답", "start": "voices"}}, "faces": {"jua": {"family": "Jua", "href": "https://fonts.googleapis.com/css2?family=Jua&display=swap"}, "noto-sans-kr": {"family": "Noto Sans KR", "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"}}, "designSystems": []}
+{
+  "v": 5,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-11-27T01:22:44Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "jua": {
+      "family": "Jua",
+      "href": "https://fonts.googleapis.com/css2?family=Jua&display=swap"
+    },
+    "noto-sans-kr": {
+      "family": "Noto Sans KR",
+      "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+    }
+  },
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "team",
+    "hook",
+    "industry",
+    "before",
+    "sentence",
+    "booths",
+    "voices",
+    "career",
+    "answer",
+    "close"
+  ],
+  "sections": {
+    "intro": {
+      "description": "팀 소개와 후크 질문",
+      "start": "cover"
+    },
+    "industry": {
+      "description": "과거, 현재, 미래로 본 시뮬레이션 활용과 우리 팀의 사전 시뮬레이션",
+      "start": "industry"
+    },
+    "expo": {
+      "description": "부스 벽 문장과 부스 탐방",
+      "start": "sentence"
+    },
+    "learned": {
+      "description": "팀원 소감, 진로 계획, 후크 질문에 대한 답",
+      "start": "voices"
+    }
+  },
+  "title": "치이CaR 팀 세미나 — 나고야에서 배운 것"
+}
