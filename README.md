@@ -1,6 +1,3 @@
-# 만들기 전에 검증한다
-
-2026 Future Vehicle Global Leadership Program, Automotive Design & Development Digital Innovation Expo 2팀의 팀 세미나 준비 저장소.
 
 **한 줄**: 설계·개발 DX展이 말하는 "만들기 전에 시뮬레이션으로 검증해 개발 기간을 줄인다"를, 우리 순찰 로봇에 먼저 해 보고 박람회에 간다.
 
